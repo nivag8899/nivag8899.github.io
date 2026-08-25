@@ -1,0 +1,184 @@
+:root {
+  color-scheme: light;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #2b2b2b;
+  background: #fff;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+a {
+  color: #1f5f91;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+a:hover {
+  color: #143e5f;
+}
+
+a:focus-visible {
+  border-radius: 2px;
+  outline: 3px solid #9bc6e5;
+  outline-offset: 3px;
+}
+
+.page {
+  width: min(100% - 48px, 820px);
+  margin: 0 auto;
+  padding: 72px 0 64px;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  margin-bottom: 52px;
+}
+
+.profile__photo {
+  display: block;
+  width: 160px;
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #ececec;
+}
+
+.profile__details {
+  min-width: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 12px;
+  color: #222;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.affiliation {
+  margin-bottom: 17px;
+  font-size: 16px;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+}
+
+.contact a {
+  overflow-wrap: anywhere;
+}
+
+section + section {
+  margin-top: 42px;
+}
+
+h2 {
+  margin-bottom: 22px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #d8d8d8;
+  color: #222;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 10px 28px;
+  align-items: start;
+}
+
+.entry + .entry {
+  margin-top: 24px;
+}
+
+.entry__body {
+  min-width: 0;
+}
+
+h3 {
+  margin-bottom: 2px;
+  color: #2b2b2b;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.entry p {
+  margin-bottom: 0;
+}
+
+.entry__date {
+  color: #656565;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .page {
+    width: min(100% - 40px, 820px);
+    padding: 40px 0 48px;
+  }
+
+  .profile {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+
+  .profile__photo {
+    width: 144px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .entry__date {
+    white-space: normal;
+  }
+}
+
+@media print {
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+}
