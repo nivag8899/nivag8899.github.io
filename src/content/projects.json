@@ -1,0 +1,80 @@
+[
+  {
+    "id": "cs186-db",
+    "order": 1,
+    "name": "Single-Node Relational Database Engine",
+    "context": "CS 186 Introduction to Database Systems · UC Berkeley",
+    "dates": "01/2024 – 05/2024",
+    "description": [
+      "Built a single-node relational database engine in Java: page and buffer management, B+ tree indexing, nested-loop / sort-merge / hash joins, cost-based query optimization, multigranularity locking, and crash recovery with logging and checkpoints."
+    ],
+    "tech": ["Java"]
+  },
+  {
+    "id": "portage",
+    "order": 2,
+    "name": "Portage",
+    "context": "Personal project",
+    "description": [
+      "A tool to move a half-finished coding-agent session between Codex and OpenCode without losing the conversation.",
+      "Every conversion produces a quantified fidelity report, verified against the real command-line tools."
+    ],
+    "tech": ["Python", "TypeScript"],
+    "repo": "https://github.com/nivag8899/portage"
+  },
+  {
+    "id": "hardware-cpu",
+    "order": 3,
+    "name": "CPU with Interrupts and Branch Prediction",
+    "context": "Project of Hardware System · Huazhong University of Science and Technology",
+    "description": [
+      "A CPU built in Logisim and on FPGA implementing a RISC-V-style instruction subset, with single- and multi-level interrupts, a pipelined datapath, and dynamic branch prediction."
+    ],
+    "tech": ["Logisim", "FPGA", "RISC-V"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Organazation"
+  },
+  {
+    "id": "embedded-gomoku",
+    "order": 4,
+    "name": "Networked Gomoku Game",
+    "context": "Embedded Systems · Huazhong University of Science and Technology",
+    "description": [
+      "A Gomoku game in C for an embedded Linux board that draws to the framebuffer, takes multi-touch input, and lets two boards play each other over Bluetooth."
+    ],
+    "tech": ["C", "Linux framebuffer", "Bluetooth"],
+    "repo": "https://github.com/nivag8899/HUST-Embedded-System"
+  },
+  {
+    "id": "interface-labs",
+    "order": 5,
+    "name": "RISC-V FPGA Peripheral Labs",
+    "context": "Interface Techniques · Huazhong University of Science and Technology",
+    "description": [
+      "Embedded C on a RISC-V FPGA core (RVfpga) using PlatformIO, driving GPIO, UART, a seven-segment display, interrupts, and an ADXL362 accelerometer."
+    ],
+    "tech": ["C", "RISC-V", "FPGA", "PlatformIO"],
+    "repo": "https://github.com/nivag8899/HUST-Interface-Technology"
+  },
+  {
+    "id": "opengl-solar-system",
+    "order": 6,
+    "name": "OpenGL Solar System",
+    "context": "Computer Graphics · Huazhong University of Science and Technology",
+    "description": [
+      "An OpenGL scene of the solar system, with the earth orbiting the sun and the moon orbiting the earth, plus texture mapping and lighting."
+    ],
+    "tech": ["C", "OpenGL"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Graphics"
+  },
+  {
+    "id": "cv-neural-networks",
+    "order": 7,
+    "name": "Neural Networks for Image Classification",
+    "context": "Computer Vision · Huazhong University of Science and Technology",
+    "description": [
+      "Course labs building feed-forward and convolutional networks from scratch: classifying 2-D Gaussian data, recognising MNIST digits with a ResNet-style module, and comparing two-digit images."
+    ],
+    "tech": ["Python", "TensorFlow"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Vision"
+  }
+]

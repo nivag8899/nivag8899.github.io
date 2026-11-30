@@ -1,0 +1,57 @@
+import { defineCollection, z } from 'astro:content';
+import { file } from 'astro/loaders';
+
+// A single profile object, stored as a dictionary keyed by id ("main").
+const profile = defineCollection({
+  loader: file('src/content/profile.json'),
+  schema: z.object({
+    name: z.string(),
+    tagline: z.string(),
+    location: z.string(),
+    email: z.string().email(),
+    github: z.string().url(),
+    about: z.array(z.string()).min(1),
+  }),
+});
+
+// Work experience, newest first. `summary` is one or two short sentences.
+const experience = defineCollection({
+  loader: file('src/content/experience.json'),
+  schema: z.object({
+    order: z.number().int(),
+    company: z.string(),
+    title: z.string(),
+    location: z.string(),
+    start: z.string(),
+    end: z.string(),
+    summary: z.array(z.string()).min(1).max(2),
+  }),
+});
+
+const education = defineCollection({
+  loader: file('src/content/education.json'),
+  schema: z.object({
+    order: z.number().int(),
+    institution: z.string(),
+    program: z.string(),
+    location: z.string(),
+    start: z.string(),
+    end: z.string(),
+  }),
+});
+
+// Projects. `repo` is a full github.com URL; omit it when there is no public link.
+const projects = defineCollection({
+  loader: file('src/content/projects.json'),
+  schema: z.object({
+    order: z.number().int(),
+    name: z.string(),
+    context: z.string().optional(),
+    dates: z.string().optional(),
+    description: z.array(z.string()).min(1).max(2),
+    tech: z.array(z.string()).default([]),
+    repo: z.string().url().optional(),
+  }),
+});
+
+export const collections = { profile, experience, education, projects };

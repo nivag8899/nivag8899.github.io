@@ -1,0 +1,86 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Section from '../components/Section.astro';
+import Entry from '../components/Entry.astro';
+import Project from '../components/Project.astro';
+
+const profileEntry = await getEntry('profile', 'main');
+if (!profileEntry) throw new Error('profile "main" is missing from src/content/profile.json');
+const profile = profileEntry.data;
+
+const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) =>
+  a.data.order - b.data.order;
+
+const experience = (await getCollection('experience')).sort(byOrder);
+const education = (await getCollection('education')).sort(byOrder);
+const projects = (await getCollection('projects')).sort(byOrder);
+---
+
+<BaseLayout title={profile.name} description={profile.tagline}>
+  <Header
+    name={profile.name}
+    tagline={profile.tagline}
+    location={profile.location}
+    email={profile.email}
+    github={profile.github}
+  />
+
+  <Section title="About">
+    {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+  </Section>
+
+  {
+    experience.length > 0 && (
+      <Section title="Experience">
+        {experience.map(({ data }) => (
+          <Entry
+            heading={data.company}
+            subheading={data.title}
+            location={data.location}
+            dates={`${data.start} – ${data.end}`}
+          >
+            <div class="summary">
+              {data.summary.map((line) => (
+                <p>{line}</p>
+              ))}
+            </div>
+          </Entry>
+        ))}
+      </Section>
+    )
+  }
+
+  {
+    education.length > 0 && (
+      <Section title="Education">
+        {education.map(({ data }) => (
+          <Entry
+            heading={data.institution}
+            subheading={data.program}
+            location={data.location}
+            dates={`${data.start} – ${data.end}`}
+          />
+        ))}
+      </Section>
+    )
+  }
+
+  {
+    projects.length > 0 && (
+      <Section title="Projects">
+        {projects.map(({ data }) => (
+          <Project
+            name={data.name}
+            context={data.context}
+            dates={data.dates}
+            description={data.description}
+            tech={data.tech}
+            repo={data.repo}
+          />
+        ))}
+      </Section>
+    )
+  }
+</BaseLayout>

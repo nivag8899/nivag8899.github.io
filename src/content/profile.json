@@ -1,0 +1,14 @@
+{
+  "main": {
+    "name": "Xi Gao",
+    "tagline": "Software engineer at Xiaomi Automobile, building AI agents and backend systems. Interested in ML systems and AI infrastructure.",
+    "location": "Beijing, China",
+    "email": "isgavin.gao@gmail.com",
+    "github": "https://github.com/nivag8899",
+    "about": [
+      "I am a software engineer at Xiaomi Automobile, where I build AI agent systems and backend services for in-vehicle assistants.",
+      "I studied computer science at Huazhong University of Science and Technology, with an exchange semester at UC Berkeley. I like working on the parts of a system that keep it reliable and efficient under real constraints, from architecture and data consistency down to model inference.",
+      "These days I am most interested in machine learning systems and AI infrastructure: making model training and inference dependable and fast in production."
+    ]
+  }
+}

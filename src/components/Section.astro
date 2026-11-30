@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+}
+const { title, id } = Astro.props;
+---
+
+<section id={id} aria-label={title}>
+  <h2>{title}</h2>
+  <slot />
+</section>

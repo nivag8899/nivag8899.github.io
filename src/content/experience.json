@@ -1,0 +1,27 @@
+[
+  {
+    "id": "xiaomi-automobile",
+    "order": 1,
+    "company": "Xiaomi Automobile Co., Ltd.",
+    "title": "Software Development Engineer (AI Agents & Backend Systems)",
+    "location": "Beijing, China",
+    "start": "07/2025",
+    "end": "Present",
+    "summary": [
+      "Design and build multi-agent systems and backend services for in-vehicle AI assistants, from agent runtime and natural-language task scheduling to cross-device memory.",
+      "Also work on generative recommendation and on making language-model inference fast enough for real-time use."
+    ]
+  },
+  {
+    "id": "xiaomi-corporation",
+    "order": 2,
+    "company": "Xiaomi Corporation",
+    "title": "Backend Development Intern",
+    "location": "Beijing, China",
+    "start": "06/2024",
+    "end": "08/2024",
+    "summary": [
+      "Built backend services for an automated insurance-testing platform and an asynchronous order-failure diagnosis system in Java, Spring Boot and RocketMQ."
+    ]
+  }
+]
