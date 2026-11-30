@@ -6,7 +6,8 @@
     "program": "B.Eng. in Computer Science and Technology",
     "location": "Wuhan, China",
     "start": "09/2021",
-    "end": "06/2025"
+    "end": "06/2025",
+    "logo": "/logos/hust.svg"
   },
   {
     "id": "uc-berkeley",
@@ -15,6 +16,7 @@
     "program": "Visiting Program in Computer Science",
     "location": "Berkeley, CA",
     "start": "01/2024",
-    "end": "05/2024"
+    "end": "05/2024",
+    "logo": "/logos/berkeley.svg"
   }
 ]

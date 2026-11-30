@@ -4,14 +4,22 @@ interface Props {
   subheading: string;
   location: string;
   dates: string;
+  logo?: string;
 }
-const { heading, subheading, location, dates } = Astro.props;
+const { heading, subheading, location, dates, logo } = Astro.props;
 ---
 
 <article class="entry reveal">
   <p class="dates">{dates}</p>
   <div class="body">
-    <h3 class="heading">{heading}</h3>
+    <div class="title-row">
+      {logo && (
+        <span class="logo">
+          <img src={logo} alt={`${heading} logo`} loading="lazy" />
+        </span>
+      )}
+      <h3 class="heading">{heading}</h3>
+    </div>
     <p class="sub">{subheading} <span class="loc">· {location}</span></p>
     <slot />
   </div>
@@ -42,6 +50,29 @@ const { heading, subheading, location, dates } = Astro.props;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 52px;
+    height: 52px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .logo img {
+    width: auto;
+    height: auto;
+    max-width: 118px;
+    max-height: 36px;
+    object-fit: contain;
   }
   .heading {
     font-size: 1.15rem;

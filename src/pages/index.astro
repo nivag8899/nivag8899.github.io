@@ -31,16 +31,6 @@ const projects = (await getCollection('projects')).sort(byOrder);
   />
 
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      {[0, 1].map(() => (
-        <span>
-          <i>✦</i>Multi-agent runtimes <i>✦</i>Long-term memory <i>✦</i>Generative recommendation <i>✦</i>Backend systems
-          <i>✦</i>ML systems <i>✦</i>Rooftops at blue hour <i>✦</i>Beijing · Wuhan · Berkeley
-        </span>
-      ))}
-    </div>
-  </div>
 
   <Section title="About" id="about" index="01">
     <div class="about reveal">
@@ -52,7 +42,7 @@ const projects = (await getCollection('projects')).sort(byOrder);
     experience.length > 0 && (
       <Section title="Experience" id="experience" index="02">
         {experience.map(({ data }) => (
-          <Entry heading={data.company} subheading={data.title} location={data.location} dates={`${data.start} – ${data.end}`}>
+          <Entry heading={data.company} logo={data.logo} subheading={data.title} location={data.location} dates={`${data.start} – ${data.end}`}>
             <div class="summary">
               {data.summary.map((line) => (
                 <p>{line}</p>
@@ -68,7 +58,7 @@ const projects = (await getCollection('projects')).sort(byOrder);
     education.length > 0 && (
       <Section title="Education" id="education" index="03">
         {education.map(({ data }) => (
-          <Entry heading={data.institution} subheading={data.program} location={data.location} dates={`${data.start} – ${data.end}`} />
+          <Entry heading={data.institution} logo={data.logo} subheading={data.program} location={data.location} dates={`${data.start} – ${data.end}`} />
         ))}
       </Section>
     )

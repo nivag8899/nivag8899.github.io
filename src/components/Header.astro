@@ -39,7 +39,6 @@ const githubLabel = github.replace(/^https?:\/\//, '');
       <li><a href={github} rel="me">{githubLabel}</a></li>
     </ul>
     <p class="credit">{photo.title}. Photo by the author.</p>
-    <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span></span></a>
   </div>
 </section>
 
@@ -149,6 +148,8 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     pointer-events: none;
     mix-blend-mode: screen;
     opacity: 0.55;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
   }
   .aurora span {
     position: absolute;
@@ -164,33 +165,6 @@ const githubLabel = github.replace(/^https?:\/\//, '');
   @keyframes drift {
     from { transform: translate3d(0, 0, 0) scale(1); }
     to { transform: translate3d(6vw, -4vw, 0) scale(1.15); }
-  }
-  .scroll-cue {
-    position: absolute;
-    right: 2rem;
-    bottom: 2.5rem;
-    width: 26px;
-    height: 42px;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    border-radius: 14px;
-    display: none;
-  }
-  .scroll-cue span {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 4px;
-    height: 8px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: var(--accent);
-    animation: cue 1.8s ease-in-out infinite;
-  }
-  @media (min-width: 48rem) { .scroll-cue { display: block; } }
-  @keyframes cue {
-    0% { transform: translateY(0); opacity: 1; }
-    80% { transform: translateY(14px); opacity: 0; }
-    100% { opacity: 0; }
   }
   @keyframes settle {
     from { transform: scale(1.12); opacity: 0.4; }
