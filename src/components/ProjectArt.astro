@@ -129,7 +129,7 @@ const ny = (l: number, i: number) => 120 + (i - (layers[l] - 1) / 2) * 30;
   {art === 'gomoku' && (
     <svg viewBox="0 0 400 240" aria-hidden="true">
       <rect class="board" x={gx0 - 12} y={gy0 - 12} width={cell * 14 + 24} height={cell * 14 + 24} rx="8" />
-      <g stroke="rgba(30,20,10,.55)" stroke-width="1">
+      <g stroke="rgba(240,179,106,.22)" stroke-width="1">
         {Array.from({ length: 15 }, (_, i) => (
           <>
             <line x1={gx0} y1={gy0 + i * cell} x2={gx0 + 14 * cell} y2={gy0 + i * cell} />
@@ -305,11 +305,11 @@ const ny = (l: number, i: number) => 120 + (i - (layers[l] - 1) / 2) * 30;
   .token { fill: #e9b872; animation: token 2s steps(5) infinite; }
 
   /* Gomoku */
-  .board { fill: #d6b47a; }
-  .sb { fill: #121212; }
-  .sw { fill: #f4f1ea; stroke: rgba(0,0,0,.25); }
+  .board { fill: #2a2018; stroke: rgba(240,179,106,.35); }
+  .sb { fill: #05070b; stroke: rgba(255,255,255,.25); }
+  .sw { fill: #e8edf3; }
   .win { animation: pop 2.4s ease-in-out infinite; }
-  .winline { stroke: #e9b872; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: draw 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #e9b872); }
+  .winline { stroke: #7cc6d6; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: draw 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #7cc6d6); }
   .bt path { fill: none; stroke: #7cc6d6; stroke-width: 2; stroke-linecap: round; opacity: .2; animation: wave 1.8s ease-in-out infinite; }
   .bt path:nth-child(2) { animation-delay: .25s; }
   .bt path:nth-child(3) { animation-delay: .5s; }

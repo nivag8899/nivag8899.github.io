@@ -1,8 +1,10 @@
 ---
+import Lab from './Lab.astro';
 import ProjectArt from './ProjectArt.astro';
 
 interface Props {
   index: number;
+  featured: boolean;
   name: string;
   art: 'btree' | 'portal' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
   subtitle?: string;
@@ -13,143 +15,111 @@ interface Props {
   tech: string[];
   repo?: string;
 }
-const { index, name, art, subtitle, highlight, context, dates, description, tech, repo } = Astro.props;
+const { index, featured, name, art, subtitle, highlight, context, dates, description, tech, repo } = Astro.props;
 const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
-const flip = index % 2 === 1;
+const labKind = art === 'btree' || art === 'portal' || art === 'cpu' ? art : null;
+const num = String(index + 1).padStart(2, '0');
 ---
 
-<article class:list={['project', 'reveal', { flip }]} data-spotlight>
-  <div class="visual">
-    <ProjectArt art={art} label={`Illustration for ${name}`} />
-  </div>
-  <div class="text">
-    <p class="kicker">
-      <span class="num">{String(index + 1).padStart(2, '0')}</span>
-      {context && <span>{context}</span>}
-      {dates && <span class="dates">{dates}</span>}
-    </p>
-    <h3 class="name">{name}</h3>
-    {subtitle && <p class="subtitle">{subtitle}</p>}
-    {description.map((line) => <p class="desc">{line}</p>)}
-    {highlight && <p class="highlight"><span aria-hidden="true">✦</span> {highlight}</p>}
-    <div class="foot">
-      {tech.length > 0 && (
-        <ul class="tags">
-          {tech.map((t) => <li>{t}</li>)}
-        </ul>
-      )}
-      {
-        repo && (
-          <a class="repo link-arrow" href={repo}>
-            {repoLabel}
-            <span class="arrow" aria-hidden="true">↗</span>
+{
+  featured ? (
+    <article class="project featured reveal">
+      <div class="text">
+        <p class="kicker mono">
+          <span class="num">P.{num}</span>
+          {context && <span>{context}</span>}
+          {dates && <span>{dates}</span>}
+        </p>
+        <h3 class="name">{name}</h3>
+        {subtitle && <p class="subtitle mono">{subtitle}</p>}
+        {description.map((line) => <p class="desc">{line}</p>)}
+        {highlight && <p class="highlight">{highlight}</p>}
+        <div class="foot">
+          {tech.length > 0 && <ul class="tags">{tech.map((t) => <li>{t}</li>)}</ul>}
+          {repo && (
+            <a class="link-arrow" href={repo}>
+              {repoLabel} <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+      <div class="visual">
+        {labKind ? <Lab kind={labKind} /> : <ProjectArt art={art} label={`Illustration for ${name}`} />}
+      </div>
+    </article>
+  ) : (
+    <article class="project compact dim-item reveal">
+      <ProjectArt art={art} label={`Illustration for ${name}`} />
+      <p class="kicker mono">
+        <span class="num">P.{num}</span>
+        {context && <span>{context.replace(' · Huazhong University of Science and Technology', ' · HUST')}</span>}
+      </p>
+      <h3 class="name small">{name}</h3>
+      {description.map((line) => <p class="desc">{line}</p>)}
+      <div class="foot">
+        {tech.length > 0 && <ul class="tags">{tech.map((t) => <li>{t}</li>)}</ul>}
+        {repo && (
+          <a class="link-arrow" href={repo}>
+            code <span class="arrow" aria-hidden="true">↗</span>
           </a>
-        )
-      }
-    </div>
-  </div>
-</article>
+        )}
+      </div>
+    </article>
+  )
+}
 
 <style>
   .project {
     position: relative;
+  }
+  .featured {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem 3rem;
-    align-items: center;
-    padding: 1.25rem;
-    border-radius: 20px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
-    border: 1px solid var(--line);
-    overflow: hidden;
-    isolation: isolate;
+    gap: 1.75rem 3.5rem;
+    padding: 2.25rem 0;
+    border-top: 1px solid var(--line);
   }
-  .project + .project {
-    margin-top: 1.5rem;
-  }
-  /* Cursor spotlight (position set by a tiny script; harmless without it). */
-  .project::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -30%), rgba(233, 184, 114, 0.1), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.4s var(--ease);
-  }
-  .project:hover::before {
-    opacity: 1;
-  }
-  .project:hover {
-    border-color: var(--line-strong);
-  }
-  @media (min-width: 56rem) {
-    .project {
-      grid-template-columns: 1.1fr 1fr;
-      padding: 1.5rem 2.5rem 1.5rem 1.5rem;
-    }
-    .project.flip {
-      grid-template-columns: 1fr 1.1fr;
-      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
-    }
-    .project.flip .visual {
-      order: 2;
+  @media (min-width: 60rem) {
+    .featured {
+      grid-template-columns: 0.9fr 1.1fr;
+      align-items: start;
     }
   }
-  .visual :global(.art) {
-    transition: transform 0.6s var(--ease);
-  }
-  .project:hover .visual :global(.art) {
-    transform: scale(1.015);
-  }
+  .featured > * { min-width: 0; }
   .kicker {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 0.9rem;
-    align-items: baseline;
-    margin: 0 0 0.6rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
+    gap: 0.3rem 1rem;
+    margin: 0 0 0.75rem;
     color: var(--muted);
   }
-  .num {
-    font-family: var(--serif);
-    font-size: 1.3rem;
-    color: var(--accent);
-    letter-spacing: 0;
-  }
-  .dates {
-    font-variant-numeric: tabular-nums;
-  }
+  .num { color: var(--cyan); }
   .name {
     font-family: var(--serif);
     font-weight: 400;
-    font-size: clamp(1.7rem, 3vw, 2.3rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-size: clamp(2rem, 3.4vw, 2.7rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
     margin: 0;
   }
+  .name.small {
+    font-size: 1.55rem;
+    margin-top: 0.1rem;
+  }
   .subtitle {
-    margin: 0.45rem 0 0.9rem;
-    font-size: 0.88rem;
-    color: var(--accent);
-    letter-spacing: 0.02em;
+    margin: 0.7rem 0 1rem;
+    color: var(--amber);
   }
   .desc {
-    margin: 0 0 0.6rem;
+    margin: 0 0 0.7rem;
     color: var(--ink-soft);
   }
   .highlight {
-    margin: 0.9rem 0 0;
-    padding: 0.7rem 0.9rem;
-    border-radius: 10px;
-    background: rgba(124, 198, 214, 0.08);
-    border: 1px solid rgba(124, 198, 214, 0.18);
-    color: #bfe6ee;
-    font-size: 0.92rem;
-  }
-  .highlight span {
-    color: #7cc6d6;
+    margin: 1rem 0 0;
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--cyan);
+    color: var(--ink);
+    font-size: 0.95rem;
   }
   .foot {
     display: flex;
@@ -157,9 +127,23 @@ const flip = index % 2 === 1;
     align-items: center;
     justify-content: space-between;
     gap: 0.9rem 1.5rem;
-    margin-top: 1.2rem;
+    margin-top: 1.4rem;
   }
-  .repo {
-    font-size: 0.9rem;
+  .foot .link-arrow { font-size: 0.9rem; }
+
+  .compact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg-raise);
+    transition: border-color 0.3s var(--ease);
   }
+  .compact:hover { border-color: var(--line-strong); }
+  .compact :global(.art) { margin-bottom: 0.6rem; }
+  .compact .kicker { margin: 0.2rem 0 0; }
+  .compact .desc { font-size: 0.93rem; margin: 0.2rem 0 0; }
+  .compact .foot { margin-top: auto; padding-top: 0.9rem; }
 </style>

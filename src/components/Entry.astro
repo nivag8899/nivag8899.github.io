@@ -7,88 +7,131 @@ interface Props {
   logo?: string;
 }
 const { heading, subheading, location, dates, logo } = Astro.props;
+const current = /present/i.test(dates);
 ---
 
-<article class="entry reveal">
-  <p class="dates">{dates}</p>
+<article class:list={['entry', 'dim-item', 'reveal', { current }]}>
+  <p class="dates mono">{dates}</p>
+  <span class="node" aria-hidden="true"></span>
   <div class="body">
     <div class="title-row">
       {logo && (
-        <span class="logo">
+        <span class="badge">
           <img src={logo} alt={`${heading} logo`} loading="lazy" />
         </span>
       )}
-      <h3 class="heading">{heading}</h3>
+      <div>
+        <h3 class="heading">{heading}</h3>
+        <p class="sub">{subheading} <span class="loc">· {location}</span></p>
+      </div>
     </div>
-    <p class="sub">{subheading} <span class="loc">· {location}</span></p>
     <slot />
   </div>
 </article>
 
 <style>
   .entry {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.25rem 2rem;
-    padding: 1.5rem 1.25rem;
-    margin: 0 -1.25rem;
-    border-radius: var(--radius);
-    transition: background 0.3s var(--ease);
+    gap: 0.4rem 0;
+    padding: 0 0 2.25rem 1.6rem;
   }
-  .entry:hover {
-    background: var(--bg-raise);
+  /* The spine: a hairline that fades out at the end of the list. */
+  .entry::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0.5rem;
+    bottom: -0.5rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--line-strong), var(--line));
+  }
+  .entry:last-child::before {
+    background: linear-gradient(to bottom, var(--line-strong), transparent);
+  }
+  .node {
+    position: absolute;
+    left: 0;
+    top: 0.42rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+  }
+  .current .node {
+    border-color: var(--cyan);
+    background: var(--cyan);
+    box-shadow: 0 0 0 0 rgba(124, 198, 214, 0.6);
+    animation: breathe 2.4s ease-out infinite;
   }
   @media (min-width: 48rem) {
     .entry {
-      grid-template-columns: 11rem 1fr;
+      grid-template-columns: 9.5rem 1fr;
+      gap: 0 2.5rem;
+      padding-left: 0;
     }
+    .entry::before { left: calc(9.5rem + 1.25rem + 4px); }
+    .node { left: calc(9.5rem + 1.25rem); }
+    .body { padding-left: 1.25rem; }
   }
   .dates {
-    margin: 0.2rem 0 0;
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
+    margin: 0.15rem 0 0;
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .current .dates { color: var(--cyan); }
   .title-row {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.95rem;
   }
-  .logo {
+  .badge {
     flex: none;
     display: grid;
     place-items: center;
-    min-width: 52px;
-    height: 52px;
-    padding: 8px 10px;
-    border-radius: 13px;
-    background: #fff;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    height: 54px;
+    min-width: 54px;
+    padding: 6px 9px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line-strong);
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
   }
-  .logo img {
+  .badge img {
     width: auto;
     height: auto;
-    max-width: 118px;
-    max-height: 36px;
+    max-height: 42px;
+    max-width: 112px;
     object-fit: contain;
+    opacity: 0.92;
+    transition: opacity 0.3s var(--ease);
   }
+  .entry:hover .badge {
+    border-color: rgba(124, 198, 214, 0.45);
+    background: rgba(124, 198, 214, 0.06);
+  }
+  .entry:hover .badge img { opacity: 1; }
   .heading {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 600;
     letter-spacing: -0.005em;
     margin: 0;
   }
   .sub {
-    margin: 0.2rem 0 0;
+    margin: 0.1rem 0 0;
     color: var(--ink-soft);
+    font-size: 0.97rem;
   }
-  .loc {
-    color: var(--muted);
-  }
+  .loc { color: var(--muted); }
   .entry :global(.summary p) {
-    margin: 0.7rem 0 0;
+    margin: 0.8rem 0 0;
     color: var(--ink-soft);
+    max-width: 44rem;
+  }
+  @keyframes breathe {
+    0% { box-shadow: 0 0 0 0 rgba(124, 198, 214, 0.55); }
+    70%, 100% { box-shadow: 0 0 0 9px rgba(124, 198, 214, 0); }
   }
 </style>

@@ -45,15 +45,11 @@ A local denylist of literal strings adds checks for private details. Its path co
 
 Fonts (Inter, Instrument Serif) are self-hosted through Fontsource packages and bundled at build time. There is no analytics. The site loads no external scripts, styles, fonts or images. A test fails if the build output loads a resource from another origin. Ordinary links to other sites are allowed.
 
-The only client-side JavaScript is a small, same-origin lightbox for photos. Without JavaScript, every photo is a plain link to its large version.
+Client-side JavaScript is small, same-origin and optional: the photo lightbox and contact-sheet toggle, three interactive project demos (B+ tree lookups, Portage session transfer, a 5-stage pipeline), a ⌘K command menu, and a live Beijing clock in the hero. Without JavaScript the page still reads fully: photos are plain links, and the demo controls stay hidden.
 
 ## D7. Design
 
-English only. A dark, editorial look that lets the photographs stand out: a serif display face for headings, a sans-serif for text, a full-bleed photo behind the introduction, cards for projects, and masonry galleries. Layouts are mobile first. Scroll-in animations use CSS scroll-driven animations where supported and are disabled under `prefers-reduced-motion`.
-
-## D9. Photographs
-
-Photos live in `src/assets/photos`. Before they are committed, each one is rotated upright, capped at 2400 px on the long edge, and stripped of all metadata, including GPS. Astro's image service then generates AVIF, WebP and JPEG variants without metadata. The album list and captions are in `src/data/photos.ts`. Photos that show identifiable people are left out.
+English only. The look comes from the photographs: a midnight-blue base, ice-cyan for interaction and a little sodium-amber for highlights. Headings use a serif display face, text a sans-serif, and dates, numbers and labels a monospace face. Structure is drawn with hairlines rather than heavy cards. The hero is framed like a camera viewfinder. Three flagship projects get hands-on demos; four course projects sit in a compact grid. The photo gallery uses justified rows so nothing is cropped or left with gaps. Motion is short and is disabled under `prefers-reduced-motion`.
 
 ## D8. Commit identity
 

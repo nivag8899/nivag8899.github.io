@@ -1,23 +1,7 @@
 [
   {
-    "id": "cs186-db",
-    "order": 1,
-    "name": "Single-Node Relational Database Engine",
-    "art": "btree",
-    "subtitle": "Java · B+ trees · joins · locking · recovery",
-    "highlight": "~100× faster queries with B+ tree indexes on 100K records",
-    "context": "CS 186 Introduction to Database Systems · UC Berkeley",
-    "dates": "01/2024 – 05/2024",
-    "description": [
-      "Built a single-node relational database engine in Java: page and buffer management, B+ tree indexing, nested-loop / sort-merge / hash joins, cost-based query optimization, multigranularity locking, and crash recovery with logging and checkpoints."
-    ],
-    "tech": [
-      "Java"
-    ]
-  },
-  {
     "id": "portage",
-    "order": 2,
+    "order": 1,
     "name": "Portage",
     "art": "portal",
     "subtitle": "Python · TypeScript · Codex ⇄ OpenCode",
@@ -31,7 +15,25 @@
       "Python",
       "TypeScript"
     ],
-    "repo": "https://github.com/nivag8899/portage"
+    "repo": "https://github.com/nivag8899/portage",
+    "featured": true
+  },
+  {
+    "id": "cs186-db",
+    "order": 2,
+    "name": "Single-Node Relational Database Engine",
+    "art": "btree",
+    "subtitle": "Java · B+ trees · joins · locking · recovery",
+    "highlight": "~100× faster queries with B+ tree indexes on 100K records",
+    "context": "CS 186 Introduction to Database Systems · UC Berkeley",
+    "dates": "01/2024 – 05/2024",
+    "description": [
+      "Built a single-node relational database engine in Java: page and buffer management, B+ tree indexing, nested-loop / sort-merge / hash joins, cost-based query optimization, multigranularity locking, and crash recovery with logging and checkpoints."
+    ],
+    "tech": [
+      "Java"
+    ],
+    "featured": true
   },
   {
     "id": "hardware-cpu",
@@ -49,7 +51,8 @@
       "FPGA",
       "RISC-V"
     ],
-    "repo": "https://github.com/nivag8899/HUST-Computer-Organazation"
+    "repo": "https://github.com/nivag8899/HUST-Computer-Organazation",
+    "featured": true
   },
   {
     "id": "embedded-gomoku",
@@ -67,7 +70,8 @@
       "Linux framebuffer",
       "Bluetooth"
     ],
-    "repo": "https://github.com/nivag8899/HUST-Embedded-System"
+    "repo": "https://github.com/nivag8899/HUST-Embedded-System",
+    "featured": false
   },
   {
     "id": "interface-labs",
@@ -86,7 +90,8 @@
       "FPGA",
       "PlatformIO"
     ],
-    "repo": "https://github.com/nivag8899/HUST-Interface-Technology"
+    "repo": "https://github.com/nivag8899/HUST-Interface-Technology",
+    "featured": false
   },
   {
     "id": "opengl-solar-system",
@@ -103,7 +108,8 @@
       "C",
       "OpenGL"
     ],
-    "repo": "https://github.com/nivag8899/HUST-Computer-Graphics"
+    "repo": "https://github.com/nivag8899/HUST-Computer-Graphics",
+    "featured": false
   },
   {
     "id": "cv-neural-networks",
@@ -120,6 +126,7 @@
       "Python",
       "TensorFlow"
     ],
-    "repo": "https://github.com/nivag8899/HUST-Computer-Vision"
+    "repo": "https://github.com/nivag8899/HUST-Computer-Vision",
+    "featured": false
   }
 ]
