@@ -1,1 +1,92 @@
-[]
+[
+  {
+    "id": "vlsi-thesis",
+    "order": 1,
+    "name": "Parameter Tuning for VLSI Design Based on Random Embedding and Multi-Objective Optimization",
+    "context": "Undergraduate thesis · Huazhong University of Science and Technology",
+    "dates": "02/2025 – 05/2025",
+    "description": [
+      "Reproduced an automated parameter-tuning framework for EDA tools that uses random embedding and multi-objective Bayesian optimization, reducing a 124-dimensional parameter space to 16 dimensions.",
+      "On a RISC-V processor in TSMC 65 nm technology it improved performance by 4.35% and reduced power by 6.28% and area by 6.82%."
+    ],
+    "tech": ["Python", "BoTorch", "Bayesian optimization", "Cadence Genus/Innovus"]
+  },
+  {
+    "id": "cs186-db",
+    "order": 2,
+    "name": "Single-Node Relational Database Engine",
+    "context": "CS 186 Introduction to Database Systems · UC Berkeley",
+    "dates": "01/2024 – 05/2024",
+    "description": [
+      "Built a single-node relational database engine in Java: page and buffer management, B+ tree indexing, nested-loop / sort-merge / hash joins, cost-based query optimization, multigranularity locking, and crash recovery with logging and checkpoints."
+    ],
+    "tech": ["Java"]
+  },
+  {
+    "id": "portage",
+    "order": 3,
+    "name": "Portage",
+    "context": "Personal project",
+    "description": [
+      "A tool to move a half-finished coding-agent session between Codex and OpenCode without losing the conversation.",
+      "Every conversion produces a quantified fidelity report, verified against the real command-line tools."
+    ],
+    "tech": ["Python", "TypeScript"],
+    "repo": "https://github.com/nivag8899/portage"
+  },
+  {
+    "id": "hardware-cpu",
+    "order": 4,
+    "name": "CPU with Interrupts and Branch Prediction",
+    "context": "Project of Hardware System · Huazhong University of Science and Technology",
+    "description": [
+      "A CPU built in Logisim and on FPGA implementing a RISC-V-style instruction subset, with single- and multi-level interrupts, a pipelined datapath, and dynamic branch prediction."
+    ],
+    "tech": ["Logisim", "FPGA", "RISC-V"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Organazation"
+  },
+  {
+    "id": "embedded-gomoku",
+    "order": 5,
+    "name": "Networked Gomoku Game",
+    "context": "Embedded Systems · Huazhong University of Science and Technology",
+    "description": [
+      "A Gomoku game in C for an embedded Linux board that draws to the framebuffer, takes multi-touch input, and lets two boards play each other over Bluetooth."
+    ],
+    "tech": ["C", "Linux framebuffer", "Bluetooth"],
+    "repo": "https://github.com/nivag8899/HUST-Embedded-System"
+  },
+  {
+    "id": "interface-labs",
+    "order": 6,
+    "name": "RISC-V FPGA Peripheral Labs",
+    "context": "Interface Techniques · Huazhong University of Science and Technology",
+    "description": [
+      "Embedded C on a RISC-V FPGA core (RVfpga) using PlatformIO, driving GPIO, UART, a seven-segment display, interrupts, and an ADXL362 accelerometer."
+    ],
+    "tech": ["C", "RISC-V", "FPGA", "PlatformIO"],
+    "repo": "https://github.com/nivag8899/HUST-Interface-Technology"
+  },
+  {
+    "id": "opengl-solar-system",
+    "order": 7,
+    "name": "OpenGL Solar System",
+    "context": "Computer Graphics · Huazhong University of Science and Technology",
+    "description": [
+      "An OpenGL scene of the solar system, with the earth orbiting the sun and the moon orbiting the earth, plus texture mapping and lighting."
+    ],
+    "tech": ["C", "OpenGL"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Graphics"
+  },
+  {
+    "id": "cv-neural-networks",
+    "order": 8,
+    "name": "Neural Networks for Image Classification",
+    "context": "Computer Vision · Huazhong University of Science and Technology",
+    "description": [
+      "Course labs building feed-forward and convolutional networks from scratch: classifying 2-D Gaussian data, recognising MNIST digits with a ResNet-style module, and comparing two-digit images."
+    ],
+    "tech": ["Python", "TensorFlow"],
+    "repo": "https://github.com/nivag8899/HUST-Computer-Vision"
+  }
+]

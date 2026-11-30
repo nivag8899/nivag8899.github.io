@@ -1,0 +1,68 @@
+---
+interface Props {
+  name: string;
+  context?: string;
+  dates?: string;
+  description: string[];
+  tech: string[];
+  repo?: string;
+}
+const { name, context, dates, description, tech, repo } = Astro.props;
+const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
+---
+
+<article class="project">
+  <div class="row">
+    <h3 class="name">{name}</h3>
+    {dates && <span class="dates">{dates}</span>}
+  </div>
+  {context && <p class="context">{context}</p>}
+  {description.map((line) => <p class="desc">{line}</p>)}
+  {tech.length > 0 && <p class="tech">{tech.join(' · ')}</p>}
+  {
+    repo && (
+      <p class="repo">
+        <a href={repo}>{repoLabel}</a>
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .project + .project {
+    margin-top: 1.7rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.1rem 1rem;
+  }
+  .name {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .dates {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .context {
+    color: var(--muted);
+    margin: 0.15rem 0 0;
+  }
+  .desc {
+    margin: 0.5rem 0 0;
+  }
+  .tech {
+    margin: 0.5rem 0 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .repo {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+  }
+</style>
