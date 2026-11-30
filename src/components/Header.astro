@@ -11,18 +11,37 @@ const githubLabel = github.replace(/^https?:\/\//, '');
 ---
 
 <header class="header">
-  <h1>{name}</h1>
-  <p class="tagline">{tagline}</p>
-  <ul class="contact">
-    <li>{location}</li>
-    <li><a href={`mailto:${email}`}>{email}</a></li>
-    <li><a href={github} rel="me">{githubLabel}</a></li>
-  </ul>
+  <img class="avatar" src="/portrait.jpg" width="120" height="120" alt={name} />
+  <div class="intro">
+    <h1>{name}</h1>
+    <p class="tagline">{tagline}</p>
+    <ul class="contact">
+      <li>{location}</li>
+      <li><a href={`mailto:${email}`}>{email}</a></li>
+      <li><a href={github} rel="me">{githubLabel}</a></li>
+    </ul>
+  </div>
 </header>
 
 <style>
   .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
     margin-bottom: 0.5rem;
+  }
+  .avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+    flex: none;
+    background: var(--line);
+  }
+  .intro {
+    flex: 1 1 18rem;
   }
   h1 {
     font-size: 2.1rem;

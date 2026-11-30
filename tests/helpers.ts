@@ -9,6 +9,13 @@ const TEXT_EXT = new Set([
   '.html', '.css', '.js', '.mjs', '.cjs', '.json', '.xml', '.txt', '.svg', '.webmanifest',
 ]);
 
+// Binary assets are never read as text (reading them as UTF-8 would be garbage
+// and could both miss real data and raise false positives).
+const BINARY_EXT = new Set([
+  '.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico', '.bmp', '.pdf',
+  '.woff', '.woff2', '.ttf', '.otf', '.eot',
+]);
+
 export interface ScanFile {
   /** Path relative to the repository root, using forward slashes. */
   rel: string;
@@ -58,7 +65,8 @@ export function privacyScanFiles(): ScanFile[] {
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
-    .filter((rel) => rel !== 'package-lock.json' && !rel.startsWith('tests/'));
+    .filter((rel) => rel !== 'package-lock.json' && !rel.startsWith('tests/'))
+    .filter((rel) => !BINARY_EXT.has(path.extname(rel).toLowerCase()));
   for (const rel of tracked) {
     const full = path.join(ROOT, rel);
     if (existsSync(full) && statSync(full).isFile()) {
