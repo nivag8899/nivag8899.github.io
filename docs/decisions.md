@@ -43,11 +43,17 @@ A local denylist of literal strings adds checks for private details. Its path co
 
 ## D6. No third-party requests
 
-The site uses the system font stack and has no analytics. It loads no external scripts, styles, fonts or images. A test fails if the build output loads a resource from another origin. Ordinary links to other sites are allowed.
+Fonts (Inter, Instrument Serif) are self-hosted through Fontsource packages and bundled at build time. There is no analytics. The site loads no external scripts, styles, fonts or images. A test fails if the build output loads a resource from another origin. Ordinary links to other sites are allowed.
+
+The only client-side JavaScript is a small, same-origin lightbox for photos. Without JavaScript, every photo is a plain link to its large version.
 
 ## D7. Design
 
-English only. A single column with the focus on typography, designed mobile first, with a light theme and no photo.
+English only. A dark, editorial look that lets the photographs stand out: a serif display face for headings, a sans-serif for text, a full-bleed photo behind the introduction, cards for projects, and masonry galleries. Layouts are mobile first. Scroll-in animations use CSS scroll-driven animations where supported and are disabled under `prefers-reduced-motion`.
+
+## D9. Photographs
+
+Photos live in `src/assets/photos`. Before they are committed, each one is rotated upright, capped at 2400 px on the long edge, and stripped of all metadata, including GPS. Astro's image service then generates AVIF, WebP and JPEG variants without metadata. The album list and captions are in `src/data/photos.ts`. Photos that show identifiable people are left out.
 
 ## D8. Commit identity
 

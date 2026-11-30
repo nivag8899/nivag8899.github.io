@@ -2,11 +2,17 @@
 interface Props {
   title: string;
   id?: string;
+  index?: string;
 }
-const { title, id } = Astro.props;
+const { title, id, index } = Astro.props;
 ---
 
-<section id={id} aria-label={title}>
-  <h2>{title}</h2>
-  <slot />
+<section id={id} class="section" aria-label={title}>
+  <div class="container">
+    <div class="section-head reveal">
+      {index && <span class="section-index">{index}</span>}
+      <h2 class="section-title">{title}</h2>
+    </div>
+    <slot />
+  </div>
 </section>

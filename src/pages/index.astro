@@ -5,6 +5,8 @@ import Header from '../components/Header.astro';
 import Section from '../components/Section.astro';
 import Entry from '../components/Entry.astro';
 import Project from '../components/Project.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import { featured, heroPhoto } from '../data/photos';
 
 const profileEntry = await getEntry('profile', 'main');
 if (!profileEntry) throw new Error('profile "main" is missing from src/content/profile.json');
@@ -18,29 +20,27 @@ const education = (await getCollection('education')).sort(byOrder);
 const projects = (await getCollection('projects')).sort(byOrder);
 ---
 
-<BaseLayout title={profile.name} description={profile.tagline}>
+<BaseLayout title={profile.name} description={profile.tagline} current="home">
   <Header
     name={profile.name}
     tagline={profile.tagline}
     location={profile.location}
     email={profile.email}
     github={profile.github}
+    photo={heroPhoto}
   />
 
-  <Section title="About">
-    {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+  <Section title="About" id="about" index="01">
+    <div class="about reveal">
+      {profile.about.map((paragraph, i) => <p class:list={[{ lead: i === 0 }]}>{paragraph}</p>)}
+    </div>
   </Section>
 
   {
     experience.length > 0 && (
-      <Section title="Experience">
+      <Section title="Experience" id="experience" index="02">
         {experience.map(({ data }) => (
-          <Entry
-            heading={data.company}
-            subheading={data.title}
-            location={data.location}
-            dates={`${data.start} – ${data.end}`}
-          >
+          <Entry heading={data.company} subheading={data.title} location={data.location} dates={`${data.start} – ${data.end}`}>
             <div class="summary">
               {data.summary.map((line) => (
                 <p>{line}</p>
@@ -54,14 +54,9 @@ const projects = (await getCollection('projects')).sort(byOrder);
 
   {
     education.length > 0 && (
-      <Section title="Education">
+      <Section title="Education" id="education" index="03">
         {education.map(({ data }) => (
-          <Entry
-            heading={data.institution}
-            subheading={data.program}
-            location={data.location}
-            dates={`${data.start} – ${data.end}`}
-          />
+          <Entry heading={data.institution} subheading={data.program} location={data.location} dates={`${data.start} – ${data.end}`} />
         ))}
       </Section>
     )
@@ -69,18 +64,57 @@ const projects = (await getCollection('projects')).sort(byOrder);
 
   {
     projects.length > 0 && (
-      <Section title="Projects">
-        {projects.map(({ data }) => (
-          <Project
-            name={data.name}
-            context={data.context}
-            dates={data.dates}
-            description={data.description}
-            tech={data.tech}
-            repo={data.repo}
-          />
-        ))}
+      <Section title="Projects" id="projects" index="04">
+        <div class="project-grid">
+          {projects.map(({ data }) => (
+            <Project
+              name={data.name}
+              context={data.context}
+              dates={data.dates}
+              description={data.description}
+              tech={data.tech}
+              repo={data.repo}
+            />
+          ))}
+        </div>
       </Section>
     )
   }
+
+  <Section title="Photography" id="photography" index="05">
+    <p class="photo-intro reveal">
+      Landscapes and city scenes, mostly from rooftops at blue hour. <a class="link-arrow" href="/photography">See all photographs <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
+    <PhotoGrid photos={featured} />
+  </Section>
 </BaseLayout>
+
+<style>
+  .about {
+    max-width: 46rem;
+  }
+  .about p {
+    margin: 0 0 1.1rem;
+    color: var(--ink-soft);
+    font-size: 1.08rem;
+  }
+  .about p.lead {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 3vw, 2.05rem);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .project-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .photo-intro {
+    margin: -1rem 0 2rem;
+    color: var(--ink-soft);
+    max-width: 46rem;
+  }
+</style>

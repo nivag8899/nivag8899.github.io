@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { file } from 'astro/loaders';
 
 // A single profile object, stored as a dictionary keyed by id ("main").
@@ -8,8 +9,8 @@ const profile = defineCollection({
     name: z.string(),
     tagline: z.string(),
     location: z.string(),
-    email: z.string().email(),
-    github: z.string().url(),
+    email: z.email(),
+    github: z.url(),
     about: z.array(z.string()).min(1),
   }),
 });
@@ -50,7 +51,7 @@ const projects = defineCollection({
     dates: z.string().optional(),
     description: z.array(z.string()).min(1).max(2),
     tech: z.array(z.string()).default([]),
-    repo: z.string().url().optional(),
+    repo: z.url().optional(),
   }),
 });
 
