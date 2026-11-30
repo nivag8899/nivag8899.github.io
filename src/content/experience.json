@@ -10,7 +10,8 @@
     "summary": [
       "Design and build multi-agent systems and backend services for in-vehicle AI assistants, from agent runtime and natural-language task scheduling to cross-device memory.",
       "Also work on generative recommendation and on making language-model inference fast enough for real-time use."
-    ]
+    ],
+    "logo": "/logos/xiaomi.svg"
   },
   {
     "id": "xiaomi-corporation",
@@ -22,6 +23,7 @@
     "end": "08/2024",
     "summary": [
       "Built backend services for an automated insurance-testing platform and an asynchronous order-failure diagnosis system in Java, Spring Boot and RocketMQ."
-    ]
+    ],
+    "logo": "/logos/xiaomi.svg"
   }
 ]

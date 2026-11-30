@@ -21,6 +21,7 @@ const experience = defineCollection({
   schema: z.object({
     order: z.number().int(),
     company: z.string(),
+    logo: z.string().optional(),
     title: z.string(),
     location: z.string(),
     start: z.string(),
@@ -34,6 +35,7 @@ const education = defineCollection({
   schema: z.object({
     order: z.number().int(),
     institution: z.string(),
+    logo: z.string().optional(),
     program: z.string(),
     location: z.string(),
     start: z.string(),
