@@ -40,15 +40,14 @@
     "order": 3,
     "name": "CPU with Interrupts and Branch Prediction",
     "art": "cpu",
-    "subtitle": "Logisim · FPGA · RISC-V subset",
+    "subtitle": "Logisim · RISC-V subset",
     "highlight": "Single- and multi-level interrupts with dynamic branch prediction",
     "context": "Project of Hardware System · Huazhong University of Science and Technology",
     "description": [
-      "A CPU built in Logisim and on FPGA implementing a RISC-V-style instruction subset, with single- and multi-level interrupts, a pipelined datapath, and dynamic branch prediction."
+      "A CPU built in Logisim implementing a RISC-V-style instruction subset, with single- and multi-level interrupts, a pipelined datapath, and dynamic branch prediction."
     ],
     "tech": [
       "Logisim",
-      "FPGA",
       "RISC-V"
     ],
     "repo": "https://github.com/nivag8899/HUST-Computer-Organazation",
