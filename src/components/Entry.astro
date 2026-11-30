@@ -8,41 +8,56 @@ interface Props {
 const { heading, subheading, location, dates } = Astro.props;
 ---
 
-<article class="entry">
-  <div class="row">
+<article class="entry reveal">
+  <p class="dates">{dates}</p>
+  <div class="body">
     <h3 class="heading">{heading}</h3>
-    <span class="dates">{dates}</span>
+    <p class="sub">{subheading} <span class="loc">· {location}</span></p>
+    <slot />
   </div>
-  <p class="sub">{subheading} · {location}</p>
-  <slot />
 </article>
 
 <style>
-  .entry + .entry {
-    margin-top: 1.6rem;
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem 2rem;
+    padding: 1.5rem 1.25rem;
+    margin: 0 -1.25rem;
+    border-radius: var(--radius);
+    transition: background 0.3s var(--ease);
   }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.1rem 1rem;
+  .entry:hover {
+    background: var(--bg-raise);
   }
-  .heading {
-    font-size: 1.1rem;
-    margin: 0;
+  @media (min-width: 48rem) {
+    .entry {
+      grid-template-columns: 11rem 1fr;
+    }
   }
   .dates {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
     color: var(--muted);
-    font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .sub {
-    color: var(--muted);
-    margin: 0.15rem 0 0;
+  .heading {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    margin: 0;
   }
-  .entry :global(.summary) {
-    margin: 0.55rem 0 0;
+  .sub {
+    margin: 0.2rem 0 0;
+    color: var(--ink-soft);
+  }
+  .loc {
+    color: var(--muted);
+  }
+  .entry :global(.summary p) {
+    margin: 0.7rem 0 0;
+    color: var(--ink-soft);
   }
 </style>

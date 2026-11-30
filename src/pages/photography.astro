@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import { albums, allPhotos } from '../data/photos';
+---
+
+<BaseLayout
+  title="Photography — Xi Gao"
+  description="Landscape and city photographs by Xi Gao: Beijing, Qingdao, Chongqing and California."
+  current="photography"
+>
+  <section class="intro">
+    <div class="container">
+      <p class="eyebrow">Photography</p>
+      <h1>Rooftops, <em>blue hour</em> and long walks.</h1>
+      <p class="lede">
+        {allPhotos.length} photographs from {albums.length} places, shot on an Olympus OM-D E-M1 Mark III with the
+        7-14, 12-40 and 40-150 PRO zooms. Click any photo to view it larger.
+      </p>
+      <nav class="album-nav" aria-label="Albums">
+        {albums.map((a) => <a href={`#${a.id}`}>{a.title}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  {
+    albums.map((album, i) => (
+      <section class="album" id={album.id} aria-label={album.title}>
+        <div class="container">
+          <header class="album-head reveal">
+            <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h2 class="section-title">{album.title}</h2>
+              <p class="muted">{album.note}</p>
+            </div>
+          </header>
+          <PhotoGrid photos={album.photos} />
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: 5rem 0 1rem;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin: 0.75rem 0 1.25rem;
+    max-width: 16ch;
+  }
+  h1 em {
+    color: var(--accent);
+  }
+  .lede {
+    max-width: 44rem;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    margin: 0 0 1.75rem;
+  }
+  .album-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .album-nav a {
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .album-nav a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .album {
+    padding-top: 4.5rem;
+  }
+  .album-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .album-head p {
+    margin: 0.5rem 0 0;
+  }
+</style>

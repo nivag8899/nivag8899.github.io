@@ -65,7 +65,13 @@ describe('privacy: denylist', () => {
     const hits: string[] = [];
     for (const entry of deny!.entries) {
       const rx = denyRegex(entry);
-      for (const f of files) if (rx.test(f.content)) hits.push(`"${entry}" in ${f.rel}`);
+      // Numeric entries (metrics such as "35%") are meaningless in stylesheets,
+      // where values like 35% or 50ms are ordinary CSS; letter entries are still checked.
+      const numeric = /^[\d~]/.test(entry);
+      for (const f of files) {
+        if (numeric && f.rel.endsWith('.css')) continue;
+        if (rx.test(f.content)) hits.push(`"${entry}" in ${f.rel}`);
+      }
     }
     expect(hits, `denylisted strings found:\n${hits.join('\n')}`).toEqual([]);
   });

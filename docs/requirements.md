@@ -4,7 +4,7 @@ Confirmed requirements for the rebuilt site. Open questions are in [pending.md](
 
 ## What the site is
 
-A one-page English personal homepage at <https://nivag8899.github.io>. A visitor should be able to tell, in about 30 seconds, who Xi Gao is, what he works on, and what he has built.
+An English personal homepage at <https://nivag8899.github.io>. A visitor should be able to tell, in about 30 seconds, who Xi Gao is, what he works on, and what he has built.
 
 ## Content
 
@@ -15,7 +15,8 @@ A one-page English personal homepage at <https://nivag8899.github.io>. A visitor
 | Experience | Xiaomi Automobile (full-time) and Xiaomi Corporation (internship): company, title, dates, location, and a summary of one or two sentences |
 | Education | Huazhong University of Science and Technology and UC Berkeley: institution, program, dates, location |
 | Projects | A database course project, without a link; five HUST course projects and `portage`, each linked to its GitHub repository |
-| Footer | Copyright line |
+| Photography | A selection on the home page and a full gallery at `/photography`, grouped by place |
+| Footer | Copyright line and camera credit |
 
 Content rules:
 
@@ -27,7 +28,7 @@ Content rules:
 
 ## Technical
 
-- Static HTML and CSS. No client-side JavaScript, no analytics, no third-party fonts, scripts, styles or images.
+- Static HTML and CSS, plus a small same-origin script for the photo lightbox. No analytics and no third-party fonts, scripts, styles or images.
 - GitHub Actions builds and tests every push. The live site changes only when `main` changes.
 - Readable at 390 px and 1280 px viewport widths. Semantic HTML, visible keyboard focus, and no serious or critical issues in an axe accessibility scan.
 - Every commit uses the `nivag8899` GitHub identity.

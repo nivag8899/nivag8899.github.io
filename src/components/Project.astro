@@ -11,58 +11,83 @@ const { name, context, dates, description, tech, repo } = Astro.props;
 const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
 ---
 
-<article class="project">
-  <div class="row">
-    <h3 class="name">{name}</h3>
-    {dates && <span class="dates">{dates}</span>}
+<article class="project reveal">
+  <div class="meta">
+    {context && <p class="context">{context}</p>}
+    {dates && <p class="dates">{dates}</p>}
   </div>
-  {context && <p class="context">{context}</p>}
+  <h3 class="name">{name}</h3>
   {description.map((line) => <p class="desc">{line}</p>)}
-  {tech.length > 0 && <p class="tech">{tech.join(' · ')}</p>}
-  {
-    repo && (
-      <p class="repo">
-        <a href={repo}>{repoLabel}</a>
-      </p>
-    )
-  }
+  <div class="foot">
+    {tech.length > 0 && (
+      <ul class="tags">
+        {tech.map((t) => <li>{t}</li>)}
+      </ul>
+    )}
+    {
+      repo && (
+        <a class="repo link-arrow" href={repo}>
+          {repoLabel}
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
 </article>
 
 <style>
-  .project + .project {
-    margin-top: 1.7rem;
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
   }
-  .row {
+  .project:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  .meta {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 0.1rem 1rem;
+    gap: 0.2rem 1rem;
   }
-  .name {
-    font-size: 1.1rem;
+  .context,
+  .dates {
     margin: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
   }
   .dates {
-    color: var(--muted);
-    font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
-  .context {
-    color: var(--muted);
-    margin: 0.15rem 0 0;
+  .name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 0.1rem 0 0;
   }
   .desc {
-    margin: 0.5rem 0 0;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
   }
-  .tech {
-    margin: 0.5rem 0 0;
-    font-size: 0.92rem;
-    color: var(--muted);
+  .foot {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
   }
   .repo {
-    margin: 0.4rem 0 0;
-    font-size: 0.95rem;
+    align-self: flex-start;
+    font-size: 0.9rem;
   }
 </style>

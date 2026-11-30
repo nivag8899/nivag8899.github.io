@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { parse } from 'node-html-parser';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DIST, ROOT } from './helpers';
@@ -42,7 +43,7 @@ describe('content: projects', () => {
 
   it('the built page renders every project', () => {
     const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
-    const rendered = (html.match(/class="project"/g) ?? []).length;
+    const rendered = parse(html).querySelectorAll('article.project').length;
     expect(rendered).toBe(projects.length);
     for (const p of projects) {
       expect(html, `missing project: ${p.name}`).toContain(p.name);
