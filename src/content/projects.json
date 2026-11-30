@@ -1,19 +1,7 @@
 [
   {
-    "id": "vlsi-thesis",
-    "order": 1,
-    "name": "Parameter Tuning for VLSI Design Based on Random Embedding and Multi-Objective Optimization",
-    "context": "Undergraduate thesis · Huazhong University of Science and Technology",
-    "dates": "02/2025 – 05/2025",
-    "description": [
-      "Reproduced an automated parameter-tuning framework for EDA tools that uses random embedding and multi-objective Bayesian optimization, reducing a 124-dimensional parameter space to 16 dimensions.",
-      "On a RISC-V processor in TSMC 65 nm technology it improved performance by 4.35% and reduced power by 6.28% and area by 6.82%."
-    ],
-    "tech": ["Python", "BoTorch", "Bayesian optimization", "Cadence Genus/Innovus"]
-  },
-  {
     "id": "cs186-db",
-    "order": 2,
+    "order": 1,
     "name": "Single-Node Relational Database Engine",
     "context": "CS 186 Introduction to Database Systems · UC Berkeley",
     "dates": "01/2024 – 05/2024",
@@ -24,7 +12,7 @@
   },
   {
     "id": "portage",
-    "order": 3,
+    "order": 2,
     "name": "Portage",
     "context": "Personal project",
     "description": [
@@ -36,7 +24,7 @@
   },
   {
     "id": "hardware-cpu",
-    "order": 4,
+    "order": 3,
     "name": "CPU with Interrupts and Branch Prediction",
     "context": "Project of Hardware System · Huazhong University of Science and Technology",
     "description": [
@@ -47,7 +35,7 @@
   },
   {
     "id": "embedded-gomoku",
-    "order": 5,
+    "order": 4,
     "name": "Networked Gomoku Game",
     "context": "Embedded Systems · Huazhong University of Science and Technology",
     "description": [
@@ -58,7 +46,7 @@
   },
   {
     "id": "interface-labs",
-    "order": 6,
+    "order": 5,
     "name": "RISC-V FPGA Peripheral Labs",
     "context": "Interface Techniques · Huazhong University of Science and Technology",
     "description": [
@@ -69,7 +57,7 @@
   },
   {
     "id": "opengl-solar-system",
-    "order": 7,
+    "order": 6,
     "name": "OpenGL Solar System",
     "context": "Computer Graphics · Huazhong University of Science and Technology",
     "description": [
@@ -80,7 +68,7 @@
   },
   {
     "id": "cv-neural-networks",
-    "order": 8,
+    "order": 7,
     "name": "Neural Networks for Image Classification",
     "context": "Computer Vision · Huazhong University of Science and Technology",
     "description": [

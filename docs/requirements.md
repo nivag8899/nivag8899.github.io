@@ -14,7 +14,7 @@ A one-page English personal homepage at <https://nivag8899.github.io>. A visitor
 | About | Two or three sentences |
 | Experience | Xiaomi Automobile (full-time) and Xiaomi Corporation (internship): company, title, dates, location, and a summary of one or two sentences |
 | Education | Huazhong University of Science and Technology and UC Berkeley: institution, program, dates, location |
-| Projects | Undergraduate thesis and a database course project, without links; five HUST course projects and `portage`, each linked to its GitHub repository |
+| Projects | A database course project, without a link; five HUST course projects and `portage`, each linked to its GitHub repository |
 | Footer | Copyright line |
 
 Content rules:
