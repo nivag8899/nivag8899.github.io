@@ -1,16 +1,17 @@
 ---
 interface Props {
   heading: string;
-  subheading: string;
-  location: string;
+  subheading?: string;
+  location?: string;
   dates: string;
   logo?: string;
+  gap?: boolean;
 }
-const { heading, subheading, location, dates, logo } = Astro.props;
+const { heading, subheading, location, dates, logo, gap = false } = Astro.props;
 const current = /present/i.test(dates);
 ---
 
-<article class:list={['entry', 'dim-item', 'reveal', { current }]}>
+<article class:list={['entry', 'dim-item', 'reveal', { current, gap }]}>
   <p class="dates mono">{dates}</p>
   <span class="node" aria-hidden="true"></span>
   <div class="body">
@@ -22,7 +23,12 @@ const current = /present/i.test(dates);
       )}
       <div>
         <h3 class="heading">{heading}</h3>
-        <p class="sub">{subheading} <span class="loc">· {location}</span></p>
+        {(subheading || location) && (
+          <p class="sub">
+            {subheading}
+            {location && <span class="loc">{subheading ? ' · ' : ''}{location}</span>}
+          </p>
+        )}
       </div>
     </div>
     <slot />
@@ -60,6 +66,9 @@ const current = /present/i.test(dates);
     background: var(--bg);
     border: 1px solid var(--line-strong);
   }
+  .gap .node { border-style: dashed; background: transparent; }
+  .gap .heading { font-weight: 500; color: var(--muted); font-style: italic; }
+  .gap { padding-bottom: 1.6rem; }
   .current .node {
     border-color: var(--cyan);
     background: var(--cyan);

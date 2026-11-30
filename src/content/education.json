@@ -18,5 +18,23 @@
     "start": "01/2024",
     "end": "05/2024",
     "logo": "/logos/berkeley.svg"
+  },
+  {
+    "id": "gap-year",
+    "order": 3,
+    "institution": "Gap year",
+    "gap": true,
+    "start": "07/2020",
+    "end": "09/2021"
+  },
+  {
+    "id": "rdfz",
+    "order": 4,
+    "institution": "The High School Affiliated to Renmin University of China",
+    "logo": "/logos/rdfz.png",
+    "program": "High school",
+    "location": "Beijing, China",
+    "start": "09/2017",
+    "end": "07/2020"
   }
 ]
