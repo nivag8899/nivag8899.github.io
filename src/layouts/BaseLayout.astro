@@ -126,5 +126,15 @@ const year = new Date().getFullYear();
         margin: 0;
       }
     </style>
+    <script>
+      // Cursor spotlight for elements marked data-spotlight.
+      for (const el of document.querySelectorAll<HTMLElement>('[data-spotlight]')) {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      }
+    </script>
   </body>
 </html>

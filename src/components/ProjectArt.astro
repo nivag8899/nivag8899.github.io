@@ -1,0 +1,362 @@
+---
+// Hand-coded, animated SVG illustrations for each project. No images, no JS.
+interface Props {
+  art: 'btree' | 'portal' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
+  label: string;
+}
+const { art, label } = Astro.props;
+
+// Gomoku: a deterministic scatter of stones plus a winning diagonal of five.
+const stones: { x: number; y: number; c: 'b' | 'w' }[] = [];
+const seed = [3, 7, 11, 2, 9, 5, 13, 1, 8, 12, 4, 10, 6];
+for (let i = 0; i < 26; i++) {
+  const gx = (seed[i % 13] * (i + 3)) % 15;
+  const gy = (seed[(i * 5) % 13] + i * 2) % 15;
+  stones.push({ x: gx, y: gy, c: i % 2 ? 'w' : 'b' });
+}
+const win = [0, 1, 2, 3, 4].map((k) => ({ x: 4 + k, y: 9 - k }));
+const cell = 14;
+const gx0 = 102;
+const gy0 = 22;
+
+// Neural net layers.
+const layers = [4, 6, 6, 3];
+const nx = (l: number) => 70 + l * 87;
+const ny = (l: number, i: number) => 120 + (i - (layers[l] - 1) / 2) * 30;
+---
+
+<div class:list={['art', `art-${art}`]} role="img" aria-label={label}>
+  {art === 'btree' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="bt-edge" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#e9b872" />
+          <stop offset="1" stop-color="#e9b872" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <g class="edges" stroke="rgba(255,255,255,.18)" stroke-width="1.5" fill="none">
+        <path d="M200 52 L95 112 M200 52 L200 112 M200 52 L305 112" />
+        <path d="M95 128 L45 182 M95 128 L115 182 M200 128 L185 182 M200 128 L255 182 M305 128 L325 182" />
+      </g>
+      <path class="search" d="M200 52 L200 112 L255 182" stroke="url(#bt-edge)" stroke-width="3" fill="none" />
+      {[
+        [170, 32, ['17', '42']],
+        [60, 112, ['5', '11']],
+        [170, 112, ['23', '31']],
+        [275, 112, ['48', '60']],
+      ].map(([x, y, keys]) => (
+        <g class="node">
+          <rect x={x as number} y={y as number} width="60" height="22" rx="5" />
+          {(keys as string[]).map((k, i) => (
+            <text x={(x as number) + 15 + i * 30} y={(y as number) + 15}>{k}</text>
+          ))}
+          <line x1={(x as number) + 30} y1={y as number} x2={(x as number) + 30} y2={(y as number) + 22} />
+        </g>
+      ))}
+      {[18, 88, 158, 228, 298].map((x, i) => (
+        <g class:list={['leaf', { hit: i === 3 }]}>
+          <rect x={x} y="182" width="58" height="22" rx="5" />
+          <text x={x + 29} y="197">{['2 5', '11 14', '23 27', '31 35', '48 55'][i]}</text>
+        </g>
+      ))}
+      <path class="chain" d="M76 193 H88 M146 193 H158 M216 193 H228 M286 193 H298" stroke="#7cc6d6" stroke-width="1.5" />
+      <circle class="probe" r="4.5" fill="#e9b872">
+        <animateMotion dur="3.2s" repeatCount="indefinite" path="M200 43 L200 123 L257 193" keyPoints="0;0.5;1;1" keyTimes="0;0.4;0.8;1" calcMode="linear" />
+      </circle>
+    </svg>
+  )}
+
+  {art === 'portal' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      {[
+        [28, 'Codex'],
+        [242, 'OpenCode'],
+      ].map(([x, name]) => (
+        <g class="term">
+          <rect x={x as number} y="58" width="130" height="124" rx="10" />
+          <rect class="bar" x={x as number} y="58" width="130" height="20" rx="10" />
+          <circle cx={(x as number) + 12} cy="68" r="3" fill="#ff6b6b" />
+          <circle cx={(x as number) + 22} cy="68" r="3" fill="#ffd166" />
+          <circle cx={(x as number) + 32} cy="68" r="3" fill="#5bd38a" />
+          <text class="tname" x={(x as number) + 65} y="200">{name}</text>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect class="line" x={(x as number) + 12} y={92 + i * 16} width={[90, 64, 100, 52, 78][i]} height="6" rx="3" style={`animation-delay:${i * 0.35}s`} />
+          ))}
+        </g>
+      ))}
+      <path id="pt-flow" d="M160 104 C 200 70, 200 70, 240 104" fill="none" />
+      <path d="M160 104 C 200 70, 200 70, 240 104" class="flow" />
+      <path d="M240 140 C 200 174, 200 174, 160 140" class="flow back" />
+      {[0, 1, 2].map((i) => (
+        <circle r="3.5" class="packet">
+          <animateMotion dur="2.4s" begin={`${i * 0.8}s`} repeatCount="indefinite" path="M160 104 C 200 70, 200 70, 240 104" />
+        </circle>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <circle r="3.5" class="packet b">
+          <animateMotion dur="2.4s" begin={`${i * 0.8 + 0.4}s`} repeatCount="indefinite" path="M240 140 C 200 174, 200 174, 160 140" />
+        </circle>
+      ))}
+      <text class="score" x="200" y="128">fidelity 1.0</text>
+    </svg>
+  )}
+
+  {art === 'cpu' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <g class="pins" stroke="rgba(233,184,114,.5)" stroke-width="2">
+        {Array.from({ length: 11 }, (_, i) => (
+          <>
+            <line x1={70 + i * 26} y1="18" x2={70 + i * 26} y2="38" />
+            <line x1={70 + i * 26} y1="202" x2={70 + i * 26} y2="222" />
+          </>
+        ))}
+      </g>
+      <rect class="die" x="48" y="38" width="304" height="164" rx="14" />
+      <rect class="die-inner" x="62" y="52" width="276" height="136" rx="9" />
+      {['IF', 'ID', 'EX', 'MEM', 'WB'].map((s, i) => (
+        <g class="stage" style={`animation-delay:${i * 0.4}s`}>
+          <rect x={74 + i * 52} y="98" width="44" height="44" rx="7" />
+          <text x={96 + i * 52} y="125">{s}</text>
+        </g>
+      ))}
+      <path d="M118 120 H126 M170 120 H178 M222 120 H230 M274 120 H282" stroke="#7cc6d6" stroke-width="2" />
+      <text class="chip-label" x="200" y="78">RV32 · 5-STAGE</text>
+      <text class="chip-sub" x="200" y="170">IRQ · branch predictor</text>
+      <rect class="token" x="78" y="146" width="36" height="4" rx="2" />
+    </svg>
+  )}
+
+  {art === 'gomoku' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <rect class="board" x={gx0 - 12} y={gy0 - 12} width={cell * 14 + 24} height={cell * 14 + 24} rx="8" />
+      <g stroke="rgba(30,20,10,.55)" stroke-width="1">
+        {Array.from({ length: 15 }, (_, i) => (
+          <>
+            <line x1={gx0} y1={gy0 + i * cell} x2={gx0 + 14 * cell} y2={gy0 + i * cell} />
+            <line x1={gx0 + i * cell} y1={gy0} x2={gx0 + i * cell} y2={gy0 + 14 * cell} />
+          </>
+        ))}
+      </g>
+      {stones
+        .filter((s) => !win.some((w) => w.x === s.x && w.y === s.y))
+        .map((s) => (
+          <circle cx={gx0 + s.x * cell} cy={gy0 + s.y * cell} r="5.6" class={s.c === 'b' ? 'sb' : 'sw'} />
+        ))}
+      {win.map((w, i) => (
+        <circle cx={gx0 + w.x * cell} cy={gy0 + w.y * cell} r="5.6" class="sb win" style={`animation-delay:${i * 0.25}s`} />
+      ))}
+      <line class="winline" x1={gx0 + 4 * cell} y1={gy0 + 9 * cell} x2={gx0 + 8 * cell} y2={gy0 + 5 * cell} />
+      <g class="bt" transform="translate(340 46)">
+        <path d="M0 0 C 10 8, 10 22, 0 30" />
+        <path d="M8 -6 C 22 6, 22 24, 8 36" />
+        <path d="M16 -12 C 34 4, 34 26, 16 42" />
+      </g>
+      <g class="bt left" transform="translate(60 194) scale(-1 1)">
+        <path d="M0 0 C 10 8, 10 22, 0 30" />
+        <path d="M8 -6 C 22 6, 22 24, 8 36" />
+        <path d="M16 -12 C 34 4, 34 26, 16 42" />
+      </g>
+    </svg>
+  )}
+
+  {art === 'fpga' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <rect class="pcb" x="20" y="20" width="360" height="200" rx="14" />
+      <g class="traces" fill="none" stroke="rgba(124,198,214,.35)" stroke-width="1.5">
+        <path d="M40 60 H120 V90 H150" />
+        <path d="M40 120 H110 V110 H150" />
+        <path d="M250 100 H290 V60 H360" />
+        <path d="M250 130 H300 V170 H360" />
+        <path d="M200 160 V196 H120" />
+      </g>
+      <path class="pulse" d="M40 60 H120 V90 H150" />
+      <path class="pulse p2" d="M250 130 H300 V170 H360" />
+      <rect class="chip" x="150" y="70" width="100" height="90" rx="8" />
+      <text class="chip-label" x="200" y="112">RISC-V</text>
+      <text class="chip-sub" x="200" y="130">RVfpga</text>
+      <g class="seg" transform="translate(268 92)">
+        <rect x="-6" y="-8" width="96" height="44" rx="6" class="seg-bg" />
+        {[0, 1, 2, 3].map((d) => (
+          <g transform={`translate(${d * 22} 0)`} class="digit" style={`animation-delay:${d * 0.3}s`}>
+            <path d="M3 0 H13 M16 3 V13 M16 17 V27 M3 30 H13 M0 17 V27 M0 3 V13 M3 15 H13" />
+          </g>
+        ))}
+      </g>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <circle cx={56 + i * 14} cy="178" r="4" class="led" style={`animation-delay:${i * 0.18}s`} />
+      ))}
+      <g class="accel" transform="translate(68 92)">
+        <rect x="-14" y="-14" width="28" height="28" rx="4" />
+        <path d="M0 -8 V8 M-8 0 H8" />
+      </g>
+    </svg>
+  )}
+
+  {art === 'orbits' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <defs>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff3d1" />
+          <stop offset="0.45" stop-color="#f6b44b" />
+          <stop offset="1" stop-color="#f6b44b" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="earth" cx="35%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#9be7ff" />
+          <stop offset="0.6" stop-color="#2f7fd6" />
+          <stop offset="1" stop-color="#0b2a55" />
+        </radialGradient>
+      </defs>
+      {Array.from({ length: 40 }, (_, i) => (
+        <circle cx={(i * 97) % 400} cy={(i * 53) % 240} r={i % 3 ? 0.8 : 1.3} class="star" style={`animation-delay:${(i % 7) * 0.4}s`} />
+      ))}
+      <ellipse cx="200" cy="120" rx="150" ry="52" class="orbit" transform="rotate(-12 200 120)" />
+      <circle cx="200" cy="120" r="46" fill="url(#sun)" class="sun" />
+      <g transform="rotate(-12 200 120)">
+        <g class="earth-path">
+          <g transform="translate(350 120)">
+            <ellipse rx="26" ry="10" class="orbit moon-orbit" transform="rotate(20)" />
+            <circle r="9" fill="url(#earth)" />
+            <g class="moon-spin">
+              <circle cx="26" cy="0" r="3.2" fill="#d9d9d9" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  )}
+
+  {art === 'neural' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <g class="wires">
+        {layers.slice(0, -1).map((n, l) =>
+          Array.from({ length: n }, (_, i) =>
+            Array.from({ length: layers[l + 1] }, (_, j) => (
+              <line
+                x1={nx(l)}
+                y1={ny(l, i)}
+                x2={nx(l + 1)}
+                y2={ny(l + 1, j)}
+                class="wire"
+                style={`animation-delay:${(l * 0.5 + ((i + j) % 4) * 0.12).toFixed(2)}s`}
+              />
+            )),
+          ),
+        )}
+      </g>
+      {layers.map((n, l) =>
+        Array.from({ length: n }, (_, i) => (
+          <circle cx={nx(l)} cy={ny(l, i)} r={l === layers.length - 1 ? 8 : 6.5} class:list={['neuron', { out: l === layers.length - 1 }]} style={`animation-delay:${l * 0.5}s`} />
+        )),
+      )}
+      <text class="nlabel" x={nx(0)} y="222">input</text>
+      <text class="nlabel" x={nx(3)} y="222">class</text>
+    </svg>
+  )}
+</div>
+
+<style>
+  .art {
+    position: relative;
+    aspect-ratio: 400 / 240;
+    border-radius: 10px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(233, 184, 114, 0.1), transparent 60%),
+      radial-gradient(90% 80% at 100% 100%, rgba(124, 198, 214, 0.1), transparent 60%),
+      #101113;
+    border: 1px solid var(--line);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  text {
+    font-family: var(--sans);
+    fill: var(--ink-soft);
+    font-size: 11px;
+    text-anchor: middle;
+  }
+
+  /* B+ tree */
+  .node rect, .leaf rect { fill: #1b1c20; stroke: rgba(255,255,255,.22); }
+  .node line { stroke: rgba(255,255,255,.12); }
+  .leaf.hit rect { stroke: #e9b872; animation: glow 3.2s ease-in-out infinite; }
+  .search { stroke-dasharray: 220; stroke-dashoffset: 220; animation: draw 3.2s ease-in-out infinite; }
+
+  /* Portal */
+  .term rect { fill: #17181c; stroke: rgba(255,255,255,.16); }
+  .term .bar { fill: #1f2126; }
+  .term .line { fill: rgba(124,198,214,.45); stroke: none; transform-origin: left; animation: type 2.8s ease-in-out infinite; }
+  .tname { font-size: 12px; fill: var(--ink); }
+  .flow { fill: none; stroke: rgba(233,184,114,.35); stroke-width: 2; stroke-dasharray: 4 6; animation: dash 1.2s linear infinite; }
+  .flow.back { stroke: rgba(124,198,214,.35); }
+  .packet { fill: #e9b872; filter: drop-shadow(0 0 4px #e9b872); }
+  .packet.b { fill: #7cc6d6; filter: drop-shadow(0 0 4px #7cc6d6); }
+  .score { font-size: 12px; fill: #5bd38a; letter-spacing: .04em; }
+
+  /* CPU */
+  .die { fill: #18191d; stroke: rgba(233,184,114,.45); }
+  .die-inner { fill: #121316; stroke: rgba(255,255,255,.08); }
+  .stage rect { fill: #1d1f24; stroke: rgba(124,198,214,.55); animation: stage 2s ease-in-out infinite; }
+  .stage text { font-size: 12px; fill: var(--ink); font-weight: 600; }
+  .chip-label { font-size: 12px; letter-spacing: .18em; fill: #e9b872; }
+  .chip-sub { font-size: 10px; fill: var(--muted); }
+  .token { fill: #e9b872; animation: token 2s steps(5) infinite; }
+
+  /* Gomoku */
+  .board { fill: #d6b47a; }
+  .sb { fill: #121212; }
+  .sw { fill: #f4f1ea; stroke: rgba(0,0,0,.25); }
+  .win { animation: pop 2.4s ease-in-out infinite; }
+  .winline { stroke: #e9b872; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: draw 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #e9b872); }
+  .bt path { fill: none; stroke: #7cc6d6; stroke-width: 2; stroke-linecap: round; opacity: .2; animation: wave 1.8s ease-in-out infinite; }
+  .bt path:nth-child(2) { animation-delay: .25s; }
+  .bt path:nth-child(3) { animation-delay: .5s; }
+
+  /* FPGA */
+  .pcb { fill: #0f1a17; stroke: rgba(91,211,138,.3); }
+  .chip { fill: #16181b; stroke: rgba(233,184,114,.55); }
+  .pulse { fill: none; stroke: #7cc6d6; stroke-width: 2.5; stroke-dasharray: 24 400; animation: run 2.6s linear infinite; filter: drop-shadow(0 0 4px #7cc6d6); }
+  .pulse.p2 { animation-delay: 1.3s; }
+  .seg-bg { fill: #0b0c0d; stroke: rgba(255,255,255,.12); }
+  .digit path { fill: none; stroke: #ff5d5d; stroke-width: 3; stroke-linecap: round; opacity: .25; animation: seg 1.6s steps(2) infinite; filter: drop-shadow(0 0 3px #ff5d5d); }
+  .led { fill: #5bd38a; animation: blink 1.4s ease-in-out infinite; }
+  .accel rect { fill: #1c1e22; stroke: rgba(255,255,255,.2); }
+  .accel path { stroke: #e9b872; stroke-width: 1.5; }
+
+  /* Orbits */
+  .star { fill: #fff; animation: twinkle 2.8s ease-in-out infinite; }
+  .orbit { fill: none; stroke: rgba(255,255,255,.18); stroke-dasharray: 3 5; }
+  .sun { animation: breathe 4s ease-in-out infinite; transform-origin: 200px 120px; }
+  .earth-path { transform-origin: 200px 120px; animation: spin 14s linear infinite; }
+  .moon-spin { animation: spin 3s linear infinite; transform-origin: 0 0; }
+
+  /* Neural */
+  .wire { stroke: rgba(124,198,214,.18); stroke-width: 1; animation: fire 2.4s ease-in-out infinite; }
+  .neuron { fill: #1d1f24; stroke: #7cc6d6; stroke-width: 1.5; animation: neuron 2.4s ease-in-out infinite; }
+  .neuron.out { stroke: #e9b872; }
+  .nlabel { font-size: 10px; fill: var(--muted); }
+
+  @keyframes draw { 0% { stroke-dashoffset: 220; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -220; } }
+  @keyframes glow { 0%, 60% { filter: none; } 75% { filter: drop-shadow(0 0 6px #e9b872); } }
+  @keyframes type { 0% { transform: scaleX(0.15); } 50% { transform: scaleX(1); } 100% { transform: scaleX(0.15); } }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  @keyframes stage { 0%, 100% { fill: #1d1f24; } 20% { fill: rgba(124,198,214,.28); } }
+  @keyframes token { from { transform: translateX(0); } to { transform: translateX(260px); } }
+  @keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+  .win { transform-box: fill-box; transform-origin: center; }
+  @keyframes wave { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+  @keyframes run { from { stroke-dashoffset: 424; } to { stroke-dashoffset: 0; } }
+  @keyframes seg { 0% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fire { 0%, 100% { stroke: rgba(124,198,214,.12); } 30% { stroke: rgba(233,184,114,.75); } }
+  @keyframes neuron { 0%, 100% { fill: #1d1f24; } 30% { fill: rgba(233,184,114,.55); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .art * { animation: none !important; }
+  }
+</style>
