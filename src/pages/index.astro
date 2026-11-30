@@ -1,17 +1,24 @@
 ---
-// Skeleton home page. Replaced with the layout and real content in a later step.
-const title = 'Xi Gao';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Section from '../components/Section.astro';
+
+const profileEntry = await getEntry('profile', 'main');
+if (!profileEntry) throw new Error('profile "main" is missing from src/content/profile.json');
+const profile = profileEntry.data;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-  </head>
-  <body>
-    <h1>{title}</h1>
-    <p>This site is being rebuilt.</p>
-  </body>
-</html>
+<BaseLayout title={profile.name} description={profile.tagline}>
+  <Header
+    name={profile.name}
+    tagline={profile.tagline}
+    location={profile.location}
+    email={profile.email}
+    github={profile.github}
+  />
+
+  <Section title="About">
+    {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+  </Section>
+</BaseLayout>
