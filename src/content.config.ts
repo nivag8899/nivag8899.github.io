@@ -47,6 +47,9 @@ const projects = defineCollection({
   schema: z.object({
     order: z.number().int(),
     name: z.string(),
+    art: z.enum(['btree', 'portal', 'cpu', 'gomoku', 'fpga', 'orbits', 'neural']),
+    subtitle: z.string().optional(),
+    highlight: z.string().optional(),
     context: z.string().optional(),
     dates: z.string().optional(),
     description: z.array(z.string()).min(1).max(2),

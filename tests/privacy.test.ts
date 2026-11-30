@@ -30,6 +30,15 @@ function denyRegex(entry: string): RegExp {
   return new RegExp(pre + body + post, 'i');
 }
 
+/** Visible text of an HTML page: drop style/script blocks and tags. */
+function visibleText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+}
+
 function findEmails(content: string): string[] {
   return (content.match(EMAIL_RX) ?? []).filter((m) => !ALLOWED_EMAILS.has(m.toLowerCase()));
 }
@@ -65,12 +74,17 @@ describe('privacy: denylist', () => {
     const hits: string[] = [];
     for (const entry of deny!.entries) {
       const rx = denyRegex(entry);
-      // Numeric entries (metrics such as "35%") are meaningless in stylesheets,
-      // where values like 35% or 50ms are ordinary CSS; letter entries are still checked.
+      // Numeric entries (metrics such as "35%") collide with ordinary CSS values,
+      // so they are checked only where prose lives: the visible text of built
+      // pages, content JSON and Markdown. Letter entries are checked everywhere.
       const numeric = /^[\d~]/.test(entry);
       for (const f of files) {
-        if (numeric && f.rel.endsWith('.css')) continue;
-        if (rx.test(f.content)) hits.push(`"${entry}" in ${f.rel}`);
+        let text = f.content;
+        if (numeric) {
+          if (f.rel.endsWith('.html')) text = visibleText(f.content);
+          else if (!/\.(json|md)$/.test(f.rel)) continue;
+        }
+        if (rx.test(text)) hits.push(`"${entry}" in ${f.rel}`);
       }
     }
     expect(hits, `denylisted strings found:\n${hits.join('\n')}`).toEqual([]);

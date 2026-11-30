@@ -26,11 +26,12 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     fetchpriority="high"
   />
   <div class="hero-shade" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <div class="container hero-inner">
     <img class="avatar" src="/portrait.jpg" width="96" height="96" alt={`Portrait of ${name}`} />
     <p class="eyebrow">Software engineer · Photographer</p>
-    <h1>{name}</h1>
+    <h1 class="shimmer">{name}</h1>
     <p class="tagline">{tagline}</p>
     <ul class="contact">
       <li><span class="dot" aria-hidden="true"></span>{location}</li>
@@ -38,6 +39,7 @@ const githubLabel = github.replace(/^https?:\/\//, '');
       <li><a href={github} rel="me">{githubLabel}</a></li>
     </ul>
     <p class="credit">{photo.title}. Photo by the author.</p>
+    <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span></span></a>
   </div>
 </section>
 
@@ -139,6 +141,56 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     margin: 2.5rem 0 0;
     font-size: 0.78rem;
     color: var(--muted);
+  }
+  .aurora {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.55;
+  }
+  .aurora span {
+    position: absolute;
+    width: 46vw;
+    height: 46vw;
+    border-radius: 50%;
+    filter: blur(70px);
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .aurora span:nth-child(1) { background: rgba(233, 184, 114, 0.35); left: -10vw; top: 20%; }
+  .aurora span:nth-child(2) { background: rgba(124, 198, 214, 0.28); right: -12vw; top: -10%; animation-duration: 22s; }
+  .aurora span:nth-child(3) { background: rgba(160, 120, 255, 0.18); left: 30%; bottom: -25%; animation-duration: 26s; }
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(6vw, -4vw, 0) scale(1.15); }
+  }
+  .scroll-cue {
+    position: absolute;
+    right: 2rem;
+    bottom: 2.5rem;
+    width: 26px;
+    height: 42px;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    border-radius: 14px;
+    display: none;
+  }
+  .scroll-cue span {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: cue 1.8s ease-in-out infinite;
+  }
+  @media (min-width: 48rem) { .scroll-cue { display: block; } }
+  @keyframes cue {
+    0% { transform: translateY(0); opacity: 1; }
+    80% { transform: translateY(14px); opacity: 0; }
+    100% { opacity: 0; }
   }
   @keyframes settle {
     from { transform: scale(1.12); opacity: 0.4; }

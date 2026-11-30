@@ -30,6 +30,18 @@ const projects = (await getCollection('projects')).sort(byOrder);
     photo={heroPhoto}
   />
 
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <span>
+          <i>✦</i>Multi-agent runtimes <i>✦</i>Long-term memory <i>✦</i>Generative recommendation <i>✦</i>Backend systems
+          <i>✦</i>ML systems <i>✦</i>Rooftops at blue hour <i>✦</i>Beijing · Wuhan · Berkeley
+        </span>
+      ))}
+    </div>
+  </div>
+
   <Section title="About" id="about" index="01">
     <div class="about reveal">
       {profile.about.map((paragraph, i) => <p class:list={[{ lead: i === 0 }]}>{paragraph}</p>)}
@@ -65,10 +77,14 @@ const projects = (await getCollection('projects')).sort(byOrder);
   {
     projects.length > 0 && (
       <Section title="Projects" id="projects" index="04">
-        <div class="project-grid">
-          {projects.map(({ data }) => (
+        <div class="project-list">
+          {projects.map(({ data }, i) => (
             <Project
+              index={i}
               name={data.name}
+              art={data.art}
+              subtitle={data.subtitle}
+              highlight={data.highlight}
               context={data.context}
               dates={data.dates}
               description={data.description}
@@ -103,14 +119,6 @@ const projects = (await getCollection('projects')).sort(byOrder);
     font-size: clamp(1.6rem, 3vw, 2.05rem);
     line-height: 1.3;
     color: var(--ink);
-  }
-  .project-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .project-grid { grid-template-columns: 1fr 1fr; }
   }
   .photo-intro {
     margin: -1rem 0 2rem;

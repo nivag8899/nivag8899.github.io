@@ -1,93 +1,165 @@
 ---
+import ProjectArt from './ProjectArt.astro';
+
 interface Props {
+  index: number;
   name: string;
+  art: 'btree' | 'portal' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
+  subtitle?: string;
+  highlight?: string;
   context?: string;
   dates?: string;
   description: string[];
   tech: string[];
   repo?: string;
 }
-const { name, context, dates, description, tech, repo } = Astro.props;
+const { index, name, art, subtitle, highlight, context, dates, description, tech, repo } = Astro.props;
 const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
+const flip = index % 2 === 1;
 ---
 
-<article class="project reveal">
-  <div class="meta">
-    {context && <p class="context">{context}</p>}
-    {dates && <p class="dates">{dates}</p>}
+<article class:list={['project', 'reveal', { flip }]} data-spotlight>
+  <div class="visual">
+    <ProjectArt art={art} label={`Illustration for ${name}`} />
   </div>
-  <h3 class="name">{name}</h3>
-  {description.map((line) => <p class="desc">{line}</p>)}
-  <div class="foot">
-    {tech.length > 0 && (
-      <ul class="tags">
-        {tech.map((t) => <li>{t}</li>)}
-      </ul>
-    )}
-    {
-      repo && (
-        <a class="repo link-arrow" href={repo}>
-          {repoLabel}
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      )
-    }
+  <div class="text">
+    <p class="kicker">
+      <span class="num">{String(index + 1).padStart(2, '0')}</span>
+      {context && <span>{context}</span>}
+      {dates && <span class="dates">{dates}</span>}
+    </p>
+    <h3 class="name">{name}</h3>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    {description.map((line) => <p class="desc">{line}</p>)}
+    {highlight && <p class="highlight"><span aria-hidden="true">✦</span> {highlight}</p>}
+    <div class="foot">
+      {tech.length > 0 && (
+        <ul class="tags">
+          {tech.map((t) => <li>{t}</li>)}
+        </ul>
+      )}
+      {
+        repo && (
+          <a class="repo link-arrow" href={repo}>
+            {repoLabel}
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </div>
   </div>
 </article>
 
 <style>
   .project {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.6rem;
-    border-radius: var(--radius);
-    background: var(--bg-card);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem 3rem;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
     border: 1px solid var(--line);
-    transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .project + .project {
+    margin-top: 1.5rem;
+  }
+  /* Cursor spotlight (position set by a tiny script; harmless without it). */
+  .project::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -30%), rgba(233, 184, 114, 0.1), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  .project:hover::before {
+    opacity: 1;
   }
   .project:hover {
-    transform: translateY(-3px);
     border-color: var(--line-strong);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   }
-  .meta {
+  @media (min-width: 56rem) {
+    .project {
+      grid-template-columns: 1.1fr 1fr;
+      padding: 1.5rem 2.5rem 1.5rem 1.5rem;
+    }
+    .project.flip {
+      grid-template-columns: 1fr 1.1fr;
+      padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+    }
+    .project.flip .visual {
+      order: 2;
+    }
+  }
+  .visual :global(.art) {
+    transition: transform 0.6s var(--ease);
+  }
+  .project:hover .visual :global(.art) {
+    transform: scale(1.015);
+  }
+  .kicker {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.2rem 1rem;
-  }
-  .context,
-  .dates {
-    margin: 0;
+    gap: 0.35rem 0.9rem;
+    align-items: baseline;
+    margin: 0 0 0.6rem;
     font-size: 0.8rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: var(--muted);
+  }
+  .num {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--accent);
+    letter-spacing: 0;
   }
   .dates {
     font-variant-numeric: tabular-nums;
   }
   .name {
-    font-size: 1.2rem;
-    font-weight: 600;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    line-height: 1.1;
     letter-spacing: -0.01em;
-    line-height: 1.3;
-    margin: 0.1rem 0 0;
+    margin: 0;
+  }
+  .subtitle {
+    margin: 0.45rem 0 0.9rem;
+    font-size: 0.88rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
   }
   .desc {
-    margin: 0;
+    margin: 0 0 0.6rem;
     color: var(--ink-soft);
-    font-size: 0.98rem;
+  }
+  .highlight {
+    margin: 0.9rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: rgba(124, 198, 214, 0.08);
+    border: 1px solid rgba(124, 198, 214, 0.18);
+    color: #bfe6ee;
+    font-size: 0.92rem;
+  }
+  .highlight span {
+    color: #7cc6d6;
   }
   .foot {
-    margin-top: auto;
-    padding-top: 0.8rem;
     display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.5rem;
+    margin-top: 1.2rem;
   }
   .repo {
-    align-self: flex-start;
     font-size: 0.9rem;
   }
 </style>
