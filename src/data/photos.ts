@@ -11,6 +11,8 @@ export interface Photo {
   src: ImageMetadata;
   /** Subdued average colour, used for the lightbox glow. */
   mood: string;
+  /** CSS object-position for the wide 21:9 lead crop (default: centred). */
+  pos?: string;
 }
 
 export interface Album {
@@ -20,10 +22,10 @@ export interface Album {
   photos: Photo[];
 }
 
-function photo(id: string, title: string): Photo {
+function photo(id: string, title: string, pos?: string): Photo {
   const mod = files[`../assets/photos/${id}.jpg`];
   if (!mod) throw new Error(`Missing photo file: src/assets/photos/${id}.jpg`);
-  return { id, title, src: mod.default, mood: (moods as Record<string, string>)[id] ?? '#1a2433' };
+  return { id, title, src: mod.default, mood: (moods as Record<string, string>)[id] ?? '#1a2433', pos };
 }
 
 export const albums: Album[] = [
@@ -32,7 +34,7 @@ export const albums: Album[] = [
     title: 'Beijing',
     note: 'Rooftops, blue hour and the CBD skyline.',
     photos: [
-      photo('rooftop-wind', 'The CBD at blue hour'),
+      photo('rooftop-wind', 'The CBD at blue hour', '50% 25%'),
       photo('bj-2', 'Skyline at dusk'),
       photo('bj-3', 'Light trails toward the CBD'),
       photo('bj-5', 'The CBD at night'),
@@ -47,7 +49,7 @@ export const albums: Album[] = [
     title: 'Summer Palace & Western Hills',
     note: 'Winter evenings on the lake and an autumn hike west of the city.',
     photos: [
-      photo('summer-1', 'Moonrise, Summer Palace'),
+      photo('summer-1', 'Moonrise, Summer Palace', '50% 32%'),
       photo('summer-3', 'Jade Spring Hill across the frozen lake'),
       photo('summer-2', 'Reeds against the low sun'),
       photo('hike-2', 'Autumn in the Western Hills'),
@@ -98,6 +100,15 @@ export const albums: Album[] = [
 ];
 
 export const allPhotos: Photo[] = albums.flatMap((a) => a.photos);
+
+/** Gallery order within an album: the first landscape frame leads, so the wide crop never cuts a portrait. */
+export function leadFirst(photos: Photo[]): Photo[] {
+  const i = photos.findIndex((p) => p.src.width >= p.src.height);
+  return i > 0 ? [photos[i], ...photos.filter((_, k) => k !== i)] : photos;
+}
+
+/** Every photo in the order the gallery shows it (also used by the contact sheet). */
+export const galleryPhotos: Photo[] = albums.flatMap((a) => leadFirst(a.photos));
 
 const byId = new Map(allPhotos.map((p) => [p.id, p]));
 export function getPhoto(id: string): Photo {

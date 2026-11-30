@@ -5,7 +5,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Section from '../components/Section.astro';
 import Entry from '../components/Entry.astro';
-import Project from '../components/Project.astro';
 import { allPhotos, featured as featuredPhotos, heroPhoto } from '../data/photos';
 
 const profileEntry = await getEntry('profile', 'main');
@@ -15,9 +14,6 @@ const profile = profileEntry.data;
 const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order;
 const experience = (await getCollection('experience')).sort(byOrder);
 const education = (await getCollection('education')).sort(byOrder);
-const projects = (await getCollection('projects')).sort(byOrder);
-const flagship = projects.filter((p) => p.data.featured);
-const more = projects.filter((p) => !p.data.featured);
 ---
 
 <BaseLayout title={profile.name} description={profile.tagline} current="home">
@@ -47,7 +43,7 @@ const more = projects.filter((p) => !p.data.featured);
       <Section title="Experience" id="experience" index="§02">
         <div class="dim-group">
           {experience.map(({ data }) => (
-            <Entry heading={data.company} logo={data.logo} subheading={data.title} location={data.location} dates={`${data.start} – ${data.end}`}>
+            <Entry heading={data.company} href={data.url} logo={data.logo} subheading={data.title} location={data.location} dates={`${data.start} – ${data.end}`}>
               <div class="summary">
                 {data.summary.map((line) => (
                   <p>{line}</p>
@@ -65,35 +61,20 @@ const more = projects.filter((p) => !p.data.featured);
       <Section title="Education" id="education" index="§03">
         <div class="dim-group">
           {education.map(({ data }) => (
-            <Entry heading={data.institution} logo={data.logo} subheading={data.program} location={data.location} gap={data.gap} dates={`${data.start} – ${data.end}`} />
+            <Entry heading={data.institution} href={data.url} logo={data.logo} subheading={data.program} location={data.location} gap={data.gap} dates={`${data.start} – ${data.end}`}>
+              {data.note && (
+                <div class="summary">
+                  <p>{data.note}</p>
+                </div>
+              )}
+            </Entry>
           ))}
         </div>
       </Section>
     )
   }
 
-  {
-    projects.length > 0 && (
-      <Section title="Projects" id="projects" index="§04">
-        <p class="lede reveal">Three systems you can poke at, then four course projects from HUST.</p>
-        <div class="flagship">
-          {flagship.map(({ data }, i) => (
-            <Project index={i} featured={true} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
-              context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />
-          ))}
-        </div>
-        <h3 class="more-title mono">More from the lab bench</h3>
-        <div class="more dim-group">
-          {more.map(({ data }, i) => (
-            <Project index={flagship.length + i} featured={false} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
-              context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />
-          ))}
-        </div>
-      </Section>
-    )
-  }
-
-  <Section title="Photography" id="photography" index="§05">
+  <Section title="Photography" id="photography" index="§04">
     <div class="photo-head reveal">
       <p class="lede">Cities and coastlines at blue hour, mostly from rooftops. Drag or scroll sideways.</p>
       <a class="link-arrow" href="/photography">All {allPhotos.length} photographs <span class="arrow" aria-hidden="true">→</span></a>
@@ -118,6 +99,50 @@ const more = projects.filter((p) => !p.data.featured);
     </ul>
   </div>
 </BaseLayout>
+
+<script>
+  // Mouse drag-to-scroll for the filmstrip. Touch and trackpads already scroll natively.
+  const strip = document.querySelector<HTMLElement>('.filmstrip');
+  if (strip) {
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startLeft = 0;
+    strip.addEventListener('dragstart', (e) => e.preventDefault());
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startLeft = strip.scrollLeft;
+    });
+    strip.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true;
+        strip.classList.add('dragging');
+        strip.setPointerCapture(e.pointerId);
+      }
+      if (moved) strip.scrollLeft = startLeft - dx;
+    });
+    const end = () => {
+      if (!down) return;
+      down = false;
+      strip.classList.remove('dragging');
+      // Let the click that follows a drag be swallowed, then reset.
+      setTimeout(() => (moved = false));
+    };
+    strip.addEventListener('pointerup', end);
+    strip.addEventListener('pointercancel', end);
+    strip.addEventListener('click', (e) => {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+</script>
 
 <style>
   .about {
@@ -149,9 +174,6 @@ const more = projects.filter((p) => !p.data.featured);
   .portrait figcaption { margin-top: 0.6rem; color: var(--muted); }
 
   .lede { margin: -0.75rem 0 1.5rem; color: var(--ink-soft); max-width: 44rem; }
-  .more-title { margin: 3.5rem 0 1.25rem; color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
-  .more { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-  @media (min-width: 48rem) { .more { grid-template-columns: 1fr 1fr; } }
 
   .photo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem 2rem; }
   .photo-head .lede { margin: -0.75rem 0 0; }
@@ -164,6 +186,11 @@ const more = projects.filter((p) => !p.data.featured);
     padding: 1.5rem 0 1.25rem;
     outline-offset: -4px;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .filmstrip { cursor: grab; }
+  }
+  .filmstrip.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .filmstrip.dragging a { cursor: grabbing; }
   .filmstrip ul {
     display: flex;
     gap: 1rem;

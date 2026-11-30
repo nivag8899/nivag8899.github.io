@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Project from '../components/Project.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const flagship = projects.filter((p) => p.data.featured);
+const more = projects.filter((p) => !p.data.featured);
+---
+
+<BaseLayout
+  title="Projects — Xi Gao"
+  description="Projects by Xi Gao: three systems with small interactive demos, plus four course projects from HUST."
+  current="projects"
+>
+  <section class="intro">
+    <div class="container">
+      <p class="eyebrow">Projects · {flagship.length} interactive · {more.length} from the lab bench</p>
+      <h1>Systems you can <em>poke at</em>.</h1>
+      <p class="lede">Three projects, each with a small hands-on demo beside it, then four course projects from HUST.</p>
+    </div>
+  </section>
+
+  <Section title="Featured" id="featured" index="§01">
+    <div class="flagship">
+      {flagship.map(({ data }, i) => (
+        <Project index={i} featured={true} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
+          context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Lab bench" id="lab-bench" index="§02">
+    <div class="more dim-group">
+      {more.map(({ data }, i) => (
+        <Project index={flagship.length + i} featured={false} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
+          context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />
+      ))}
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .intro { padding: 5.5rem 0 0; }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3rem, 7.5vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0.9rem 0 1.4rem;
+    max-width: 15ch;
+  }
+  h1 em { color: var(--cyan); }
+  .lede { max-width: 44rem; color: var(--ink-soft); font-size: 1.08rem; margin: 0; }
+  .more { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 48rem) { .more { grid-template-columns: 1fr 1fr; } }
+</style>

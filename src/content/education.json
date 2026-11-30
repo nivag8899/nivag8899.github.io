@@ -3,11 +3,12 @@
     "id": "hust",
     "order": 1,
     "institution": "Huazhong University of Science and Technology",
-    "program": "B.Eng. in Computer Science and Technology",
+    "program": "B.Eng. in Computer Science and Technology (Outstanding Engineers Class)",
     "location": "Wuhan, China",
     "start": "09/2021",
     "end": "06/2025",
-    "logo": "/logos/hust.svg"
+    "logo": "/logos/hust.svg",
+    "url": "https://english.hust.edu.cn/"
   },
   {
     "id": "uc-berkeley",
@@ -17,7 +18,8 @@
     "location": "Berkeley, CA",
     "start": "01/2024",
     "end": "05/2024",
-    "logo": "/logos/berkeley.svg"
+    "logo": "/logos/berkeley.svg",
+    "url": "https://www.berkeley.edu/"
   },
   {
     "id": "gap-year",
@@ -25,7 +27,8 @@
     "institution": "Gap year",
     "gap": true,
     "start": "07/2020",
-    "end": "09/2021"
+    "end": "09/2021",
+    "note": "Gaokao, take two. My first try at China's national college entrance exam got me into a good university, but I wanted a better one. So I spent a year preparing and took it again. Sequels are usually worse; this one wasn't."
   },
   {
     "id": "rdfz",
@@ -35,6 +38,7 @@
     "program": "High school",
     "location": "Beijing, China",
     "start": "09/2017",
-    "end": "07/2020"
+    "end": "07/2020",
+    "url": "https://www.rdfz.cn/en/"
   }
 ]

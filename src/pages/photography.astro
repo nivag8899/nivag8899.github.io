@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
-import { albums, allPhotos } from '../data/photos';
+import { albums, allPhotos, galleryPhotos } from '../data/photos';
 
 const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.photos.length, 0));
 ---
@@ -55,7 +55,7 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
   <section class="view-sheet" data-panel="sheet" hidden aria-label="Contact sheet">
     <div class="container">
       <div class="sheet">
-        {allPhotos.map((p, i) => (
+        {galleryPhotos.map((p, i) => (
           <a href={`#${p.id}`} class="frame" data-jump={p.id}>
             <Picture src={p.src} alt={p.title} widths={[240, 400]} sizes="(min-width: 64rem) 12vw, 30vw" formats={['avif', 'webp']} loading="lazy" />
             <span class="mono">{String(i + 1).padStart(2, '0')}A</span>
@@ -76,9 +76,18 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
       views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     };
     views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => set(b.dataset.view!)));
-    // Clicking a frame on the contact sheet jumps to it in the gallery.
+    // Clicking a frame on the contact sheet opens it in the lightbox; closing returns to the sheet.
+    // Modified clicks, or a missing gallery tile, fall back to jumping to the photo in the gallery.
     document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) =>
-      a.addEventListener('click', () => set('gallery')),
+      a.addEventListener('click', (e) => {
+        const tile = document.getElementById(a.dataset.jump!)?.querySelector<HTMLAnchorElement>('a[data-full]');
+        if (tile && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+          e.preventDefault();
+          tile.click();
+        } else {
+          set('gallery');
+        }
+      }),
     );
   }
 </script>
