@@ -30,12 +30,14 @@ There are four collections, each loaded from one JSON file with Astro's `file()`
 
 ## D5. Privacy checks
 
-`tests/privacy.test.ts` scans the build output and every tracked file for:
+`tests/privacy.test.ts` scans the build output and every tracked source file for:
 
 - phone numbers;
 - email addresses other than the public contact address;
 - student-ID patterns;
 - PDF files, links to PDFs, and `tel:` links.
+
+The whole of `dist/`, the published output, is scanned. Among tracked source files two are excluded: `package-lock.json`, whose integrity hashes contain long digit runs that would trip the phone pattern, and the `tests/` directory, which defines the patterns and example strings the scanner looks for and would otherwise match itself.
 
 A local denylist of literal strings adds checks for private details. Its path comes from the `SITE_DENYLIST` environment variable. The default is `../nivag8899-site-notes/denylist.txt`, which is outside the repository. When the file is absent, as on CI, these checks are skipped with a notice.
 
