@@ -49,7 +49,7 @@ Client-side JavaScript is small, same-origin and optional: the photo lightbox an
 
 ## D7. Design
 
-English only. The look comes from the photographs: a midnight-blue base, ice-cyan for interaction and a little sodium-amber for highlights. Headings use a serif display face, text a sans-serif, and dates, numbers and labels a monospace face. Structure is drawn with hairlines rather than heavy cards. The hero is framed like a camera viewfinder. Three flagship projects get hands-on demos; four course projects sit in a compact grid. The photo gallery uses justified rows so nothing is cropped or left with gaps. Motion is short and is disabled under `prefers-reduced-motion`.
+English only. The look comes from the photographs: a midnight-blue base, ice-cyan for interaction and a little sodium-amber for highlights. Headings use a serif display face, text a sans-serif, and dates, numbers and labels a monospace face. Structure is drawn with hairlines rather than heavy cards. The hero is framed like a camera viewfinder. Projects live on their own `/projects` page so the home page stays short (about, work, education, photographs); there, three flagship projects get hands-on demos and four course projects sit in a compact grid. The photo gallery uses justified rows so nothing is cropped or left with gaps. Motion is short and is disabled under `prefers-reduced-motion`.
 
 ## D8. Commit identity
 

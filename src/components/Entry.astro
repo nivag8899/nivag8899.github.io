@@ -6,8 +6,10 @@ interface Props {
   dates: string;
   logo?: string;
   gap?: boolean;
+  /** Website of the organisation; the name and logo link to it. */
+  href?: string;
 }
-const { heading, subheading, location, dates, logo, gap = false } = Astro.props;
+const { heading, subheading, location, dates, logo, gap = false, href } = Astro.props;
 const current = /present/i.test(dates);
 ---
 
@@ -16,13 +18,25 @@ const current = /present/i.test(dates);
   <span class="node" aria-hidden="true"></span>
   <div class="body">
     <div class="title-row">
-      {logo && (
+      {logo && href && (
+        <a class="badge" href={href} tabindex="-1" aria-hidden="true">
+          <img src={logo} alt="" loading="lazy" />
+        </a>
+      )}
+      {logo && !href && (
         <span class="badge">
           <img src={logo} alt={`${heading} logo`} loading="lazy" />
         </span>
       )}
+      {!logo && <span class="badge empty" aria-hidden="true"></span>}
       <div>
-        <h3 class="heading">{heading}</h3>
+        <h3 class="heading">
+          {href ? (
+            <a href={href}>{heading}<span class="ext" aria-hidden="true">↗</span></a>
+          ) : (
+            heading
+          )}
+        </h3>
         {(subheading || location) && (
           <p class="sub">
             {subheading}
@@ -100,9 +114,10 @@ const current = /present/i.test(dates);
     flex: none;
     display: grid;
     place-items: center;
-    height: 54px;
-    min-width: 54px;
-    padding: 6px 9px;
+    box-sizing: border-box;
+    width: 4.5rem;
+    height: 46px;
+    padding: 5px 7px;
     border-radius: 3px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid var(--line-strong);
@@ -111,11 +126,21 @@ const current = /present/i.test(dates);
   .badge img {
     width: auto;
     height: auto;
-    max-height: 42px;
-    max-width: 112px;
+    max-height: 34px;
+    max-width: 58px;
     object-fit: contain;
     opacity: 0.92;
     transition: opacity 0.3s var(--ease);
+  }
+  @media (min-width: 48rem) {
+    .badge { width: 5.75rem; height: 54px; padding: 6px 8px; }
+    .badge img { max-height: 42px; max-width: 76px; }
+  }
+  .badge.empty { border-style: dashed; background: transparent; }
+  /* On phones long names wrap to several lines: pin the badge to the first line instead of the middle. */
+  @media (max-width: 47.99rem) {
+    .entry:not(.gap) .title-row { align-items: flex-start; }
+    .entry:not(.gap) .badge { margin-top: 0.15rem; }
   }
   .entry:hover .badge {
     border-color: rgba(124, 198, 214, 0.45);
@@ -127,6 +152,31 @@ const current = /present/i.test(dates);
     font-weight: 600;
     letter-spacing: -0.005em;
     margin: 0;
+  }
+  .heading a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: color 0.25s var(--ease), text-decoration-color 0.25s var(--ease);
+  }
+  .heading a:hover,
+  .heading a:focus-visible {
+    color: var(--cyan);
+    text-decoration-color: currentColor;
+  }
+  .ext {
+    display: inline-block;
+    margin-left: 0.3em;
+    font-size: 0.78em;
+    font-weight: 400;
+    color: var(--muted);
+    transition: transform 0.3s var(--ease), color 0.25s var(--ease);
+  }
+  .heading a:hover .ext,
+  .heading a:focus-visible .ext {
+    color: var(--cyan);
+    transform: translate(2px, -2px);
   }
   .sub {
     margin: 0.1rem 0 0;

@@ -5,7 +5,7 @@ import { albums } from '../data/photos';
 interface Props {
   title: string;
   description?: string;
-  current?: 'home' | 'photography' | 'other';
+  current?: 'home' | 'projects' | 'photography' | 'other';
 }
 const { title, description, current = 'other' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -13,7 +13,7 @@ const home = current === 'home' ? '' : '/';
 const nav = [
   { href: `${home}#about`, label: 'About' },
   { href: `${home}#experience`, label: 'Work' },
-  { href: `${home}#projects`, label: 'Projects' },
+  { href: '/projects', label: 'Projects', active: current === 'projects' },
   { href: '/photography', label: 'Photography', active: current === 'photography' },
 ];
 interface Command { label: string; hint: string; href?: string; action?: string }
@@ -43,6 +43,8 @@ const year = new Date().getFullYear();
     <meta name="twitter:card" content="summary" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <!-- Inline so the opt-in is present from the first style update; a linked sheet can lose the race. -->
+    <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -81,6 +83,7 @@ const year = new Date().getFullYear();
           </li>
         ))}
       </ul>
+      <p class="kbar-empty mono" data-kbar-empty hidden>No matching command</p>
       <p class="kbar-foot mono">↑↓ to move · ↵ to run · esc to close</p>
     </dialog>
 
@@ -101,6 +104,7 @@ const year = new Date().getFullYear();
       const kbar = document.querySelector<HTMLDialogElement>('[data-kbar]')!;
       const input = kbar.querySelector<HTMLInputElement>('[data-kbar-input]')!;
       const items = [...kbar.querySelectorAll<HTMLElement>('[data-kbar-list] li')];
+      const empty = kbar.querySelector<HTMLElement>('[data-kbar-empty]')!;
       const toast = document.querySelector<HTMLElement>('[data-toast]')!;
       let sel = 0;
       const visible = () => items.filter((i) => !i.hidden);
@@ -110,7 +114,7 @@ const year = new Date().getFullYear();
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 1800);
       };
-      const open = () => { input.value = ''; items.forEach((i) => (i.hidden = false)); sel = 0; paint(); kbar.showModal(); input.focus(); };
+      const open = () => { input.value = ''; items.forEach((i) => (i.hidden = false)); empty.hidden = true; sel = 0; paint(); kbar.showModal(); input.focus(); };
       const run = (el?: HTMLElement) => {
         if (!el) return;
         kbar.close();
@@ -129,10 +133,15 @@ const year = new Date().getFullYear();
       input.addEventListener('input', () => {
         const q = input.value.trim().toLowerCase();
         items.forEach((i) => (i.hidden = !!q && !i.dataset.label!.includes(q)));
+        empty.hidden = visible().length > 0;
         sel = 0; paint();
       });
       kbar.addEventListener('keydown', (e) => {
         const v = visible();
+        if (!v.length) {
+          if (e.key === 'Enter' || e.key.startsWith('Arrow')) e.preventDefault();
+          return;
+        }
         if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % v.length; paint(); }
         if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + v.length) % v.length; paint(); }
         if (e.key === 'Enter') { e.preventDefault(); run(v[sel]); }
@@ -207,6 +216,7 @@ const year = new Date().getFullYear();
       .kbar-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.7rem; border-radius: 2px; cursor: pointer; }
       .kbar-list li.sel, .kbar-list li:hover { background: rgba(124, 198, 214, 0.1); }
       .kbar-list .hint { color: var(--muted); }
+      .kbar-empty { margin: 0; padding: 0.9rem 1.1rem; color: var(--muted); }
       .kbar-foot { margin: 0; padding: 0.6rem 1.1rem; border-top: 1px solid var(--line); color: var(--muted); }
 
       dialog.colophon { padding: 1.5rem 1.6rem 1.25rem; }

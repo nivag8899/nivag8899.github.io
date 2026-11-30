@@ -22,6 +22,8 @@ const experience = defineCollection({
     order: z.number().int(),
     company: z.string(),
     logo: z.string().optional(),
+    // Company website (English), linked from the company name.
+    url: z.url().optional(),
     title: z.string(),
     location: z.string(),
     start: z.string(),
@@ -39,6 +41,10 @@ const education = defineCollection({
     program: z.string().optional(),
     location: z.string().optional(),
     gap: z.boolean().default(false),
+    // Institution website (English), linked from the name.
+    url: z.url().optional(),
+    // One short line shown under the entry (used by the gap year).
+    note: z.string().optional(),
     start: z.string(),
     end: z.string(),
   }),

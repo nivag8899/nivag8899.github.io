@@ -1,6 +1,6 @@
 ---
 import { Picture, getImage } from 'astro:assets';
-import type { Photo } from '../data/photos';
+import { leadFirst, type Photo } from '../data/photos';
 
 interface Props {
   photos: Photo[];
@@ -11,9 +11,7 @@ interface Props {
 }
 const { photos, start = 0, lead = true } = Astro.props;
 
-// Lead with the first landscape frame so the wide crop never cuts a portrait.
-const firstWide = photos.findIndex((p) => p.src.width >= p.src.height);
-const ordered = lead && firstWide > 0 ? [photos[firstWide], ...photos.filter((_, i) => i !== firstWide)] : photos;
+const ordered = lead ? leadFirst(photos) : photos;
 
 const items = await Promise.all(
   ordered.map(async (p) => ({
@@ -31,7 +29,7 @@ const items = await Promise.all(
       const isLead = lead && i === 0;
       const frame = `${String(start + i + 1).padStart(2, '0')}A`;
       return (
-        <li id={photo.id} class:list={['tile', 'reveal', { lead: isLead }]} style={`--ar:${(photo.src.width / photo.src.height).toFixed(4)}`}>
+        <li id={photo.id} class:list={['tile', 'reveal', { lead: isLead }]} style={`--ar:${(photo.src.width / photo.src.height).toFixed(4)}${isLead && photo.pos ? `;--pos:${photo.pos}` : ''}`}>
           <a href={full.src} data-full={full.src} data-caption={photo.title} data-mood={photo.mood} data-frame={frame}>
             <Picture
               src={photo.src}
@@ -67,8 +65,11 @@ const items = await Promise.all(
   .tile a { position: relative; display: block; overflow: hidden; border-radius: 2px; background: var(--bg-raise); }
   .tile :global(picture), .tile :global(img) { display: block; width: 100%; }
   .tile :global(img) { height: auto; aspect-ratio: var(--ar); object-fit: cover; transition: transform 0.8s var(--ease); }
-  .tile.lead :global(img) { aspect-ratio: 21 / 9; }
+  .tile.lead :global(img) { aspect-ratio: 21 / 9; object-position: var(--pos, 50% 50%); }
   .tile a:hover :global(img) { transform: scale(1.03); }
+  /* Landing from a link to /photography#<id>: a brief ice-cyan frame around the photo. */
+  .tile:target a { outline: 2px solid var(--cyan); outline-offset: -2px; animation: target-fade 2.6s var(--ease) 0.4s both; }
+  @keyframes target-fade { to { outline-color: transparent; } }
   .cap {
     position: absolute;
     left: 0;

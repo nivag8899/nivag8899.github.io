@@ -55,7 +55,7 @@ test('photography screenshot (desktop 1280px)', async ({ page }) => {
   await page.screenshot({ path: path.join(SHOTS, 'photography-desktop-1280.png'), fullPage: true });
 });
 
-for (const route of ['/', '/photography']) test(`${route} has no serious or critical accessibility issues`, async ({ page }) => {
+for (const route of ['/', '/projects', '/photography']) test(`${route} has no serious or critical accessibility issues`, async ({ page }) => {
   await page.goto(route, { waitUntil: 'networkidle' });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -66,11 +66,12 @@ for (const route of ['/', '/photography']) test(`${route} has no serious or crit
 });
 
 test('labs respond to clicks', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/projects', { waitUntil: 'networkidle' });
   const bt = page.locator('[data-lab="btree"]');
   await bt.getByRole('button', { name: 'lookup 31' }).click();
   await expect(bt.locator('[data-status]')).toContainText('found 31 after 3 node reads', { timeout: 5000 });
   await expect(bt.locator('[data-key="31"].hit')).toHaveCount(1);
+  await expect(bt.locator('[data-edge="r-i1"].on, [data-edge="i1-l3"].on')).toHaveCount(2);
   await bt.getByRole('button', { name: 'range 14–48' }).click();
   await expect(bt.locator('[data-status]')).toContainText('keys in range', { timeout: 6000 });
 
@@ -80,8 +81,10 @@ test('labs respond to clicks', async ({ page }) => {
   await expect(pt.locator('[data-msgs="right"] li')).toHaveCount(4);
 
   const cpu = page.locator('[data-lab="cpu"]');
+  await expect(cpu.locator('[data-out="cycle"]')).toHaveText('4');
+  await expect(cpu.locator('[data-slot="EX"]')).toHaveText('lw');
   await cpu.getByRole('button', { name: 'run ×8' }).click();
-  await expect(cpu.locator('[data-out="cycle"]')).toHaveText('8', { timeout: 6000 });
+  await expect(cpu.locator('[data-out="cycle"]')).toHaveText('12', { timeout: 6000 });
   await cpu.getByRole('button', { name: 'branch mispredict' }).click();
   await expect(cpu.locator('[data-status]')).toContainText('two bubbles inserted', { timeout: 6000 });
   await cpu.getByRole('button', { name: 'trigger IRQ' }).click();
@@ -97,14 +100,66 @@ test('command palette opens with Ctrl+K and runs the blueprint toggle', async ({
   await expect(page.locator('html')).toHaveClass(/blueprint/);
 });
 
+test('command palette handles no matches and navigates to /projects', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Control+k');
+  const input = page.locator('[data-kbar-input]');
+  await input.fill('zzzz');
+  await expect(page.locator('[data-kbar-empty]')).toBeVisible();
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) await page.keyboard.press(key);
+  await expect(page.locator('[data-kbar]')).toBeVisible();
+  await input.fill('go to projects');
+  await expect(page.locator('[data-kbar-empty]')).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.locator('nav[aria-label="Primary"] a[aria-current="page"]')).toHaveText('Projects');
+  expect(errors).toEqual([]);
+});
+
+test('projects screenshot (desktop 1280px)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/projects', { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: '.reveal{animation:none!important;opacity:1!important;transform:none!important}' });
+  await page.screenshot({ path: path.join(SHOTS, 'projects-desktop-1280.png'), fullPage: true });
+});
+
 test('photography contact sheet toggles', async ({ page }) => {
   await page.goto('/photography', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Contact sheet' }).click();
   await expect(page.locator('[data-panel="sheet"]')).toBeVisible();
   await expect(page.locator('.sheet .frame')).toHaveCount(33);
+  const third = page.locator('.sheet .frame').nth(2);
+  const title = await third.locator('img').getAttribute('alt');
+  await third.click();
+  const lb = page.locator('dialog.lightbox');
+  await expect(lb).toBeVisible();
+  await expect(lb.locator('.lb-cap')).toHaveText(title!);
+  await expect(lb.locator('.lb-count')).toHaveText('03 / 33');
+  await page.keyboard.press('Escape');
+  await expect(lb).toBeHidden();
+  await expect(page.locator('[data-panel="sheet"]')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
 });
 
-for (const width of [360, 390]) for (const route of ['/', '/photography']) {
+test('home filmstrip scrolls with a mouse drag and does not open a link', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const strip = page.locator('.filmstrip');
+  await strip.scrollIntoViewIfNeeded();
+  const box = (await strip.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.6, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6 - 420, y, { steps: 12 });
+  await page.mouse.up();
+  await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(150);
+  await page.waitForTimeout(300);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+for (const width of [360, 390]) for (const route of ['/', '/projects', '/photography']) {
   test(`${route} has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(route, { waitUntil: 'networkidle' });

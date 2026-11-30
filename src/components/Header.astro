@@ -49,14 +49,17 @@ const githubLabel = github.replace(/^https?:\/\//, '');
       <li><a href={github} rel="me">{githubLabel}</a></li>
       <li><a href="/photography">Photography <span aria-hidden="true">→</span></a></li>
     </ul>
-    <p class="credit mono">FIG. 0 — {photo.title}. Shot by the author.</p>
+    <p class="credit mono">
+      FIG. 0 — {photo.title}. Shot by the author.
+      <span class="credit-clock" data-clock aria-hidden="true">BEIJING · CST</span>
+    </p>
   </div>
 </section>
 
 <script>
   // Live Beijing time in the viewfinder readout (no network).
-  const el = document.querySelector<HTMLElement>('[data-clock]');
-  if (el) {
+  const clocks = document.querySelectorAll<HTMLElement>('[data-clock]');
+  if (clocks.length) {
     const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Shanghai',
       hour: '2-digit',
@@ -64,7 +67,10 @@ const githubLabel = github.replace(/^https?:\/\//, '');
       second: '2-digit',
       hour12: false,
     });
-    const tick = () => (el.textContent = `BEIJING · ${fmt.format(new Date())} CST`);
+    const tick = () => {
+      const text = `BEIJING · ${fmt.format(new Date())} CST`;
+      clocks.forEach((el) => (el.textContent = text));
+    };
     tick();
     setInterval(tick, 1000);
   }
@@ -156,7 +162,10 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     animation: rec 1.6s steps(2) infinite;
   }
 
-  .hero-inner .eyebrow { color: rgba(232, 237, 243, 0.82); }
+  .hero-inner .eyebrow {
+    color: rgba(232, 237, 243, 0.86);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 14px rgba(8, 11, 17, 0.6);
+  }
   .hero-inner {
     padding-top: 9rem;
     padding-bottom: 4rem;
@@ -199,6 +208,18 @@ const githubLabel = github.replace(/^https?:\/\//, '');
   .credit {
     margin: 2.75rem 0 0;
     color: var(--muted);
+  }
+  /* On narrow screens the clock joins the credit line instead of floating in the corner. */
+  .credit-clock {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--cyan);
+  }
+  @media (max-width: 40rem) {
+    .hud-bottom { display: none; }
+  }
+  @media (min-width: 40.01rem) {
+    .credit-clock { display: none; }
   }
   @keyframes settle {
     from { transform: scale(1.06); opacity: 0.55; }

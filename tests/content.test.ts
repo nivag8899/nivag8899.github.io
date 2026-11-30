@@ -41,12 +41,34 @@ describe('content: projects', () => {
     }
   });
 
-  it('the built page renders every project', () => {
-    const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  it('the /projects page renders every project', () => {
+    const html = readFileSync(path.join(DIST, 'projects.html'), 'utf8');
     const rendered = parse(html).querySelectorAll('article.project').length;
     expect(rendered).toBe(projects.length);
     for (const p of projects) {
       expect(html, `missing project: ${p.name}`).toContain(p.name);
+    }
+  });
+
+  it('the home page no longer renders projects', () => {
+    const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    expect(parse(html).querySelectorAll('article.project').length).toBe(0);
+  });
+});
+
+describe('content: experience and education links', () => {
+  const entries: { url?: string }[] = [
+    ...JSON.parse(readFileSync(path.join(ROOT, 'src/content/experience.json'), 'utf8')),
+    ...JSON.parse(readFileSync(path.join(ROOT, 'src/content/education.json'), 'utf8')),
+  ];
+
+  it('every website link is https and appears on the home page', () => {
+    const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    const urls = entries.map((e) => e.url).filter((u): u is string => !!u);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const u of urls) {
+      expect(u.startsWith('https://'), u).toBe(true);
+      expect(html, `missing link: ${u}`).toContain(`href="${u}"`);
     }
   });
 });

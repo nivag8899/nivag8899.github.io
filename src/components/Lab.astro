@@ -10,6 +10,11 @@ const { kind } = Astro.props;
 const root = ['17', '42'];
 const inner = [['11'], ['27'], ['55']];
 const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48'], ['55', '60']];
+// Edges in a 120-wide viewBox: root at x=60, inner nodes at 20/60/100, leaves at 10..110.
+const upper = [0, 1, 2].map((i) => ({ id: `r-i${i}`, d: `M60 0 L${20 + i * 40} 10` }));
+const lower = [0, 1, 2].flatMap((i) => [0, 1].map((j) => ({ id: `i${i}-l${i * 2 + j}`, d: `M${20 + i * 40} 0 L${10 + (i * 2 + j) * 20} 10` })));
+// The CPU demo starts mid-run: four instructions in flight at cycle 4.
+const pipeStart = ['beq', 'add', 'lw', 'addi', null];
 ---
 
 <div class:list={['lab', `lab-${kind}`]} data-lab={kind}>
@@ -22,9 +27,19 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   {kind === 'btree' && (
     <div class="stage">
       <div class="tree">
-        <div class="lvl"><div class="bn" data-node="r">{root.map((k) => <span>{k}</span>)}</div></div>
-        <div class="lvl">{inner.map((ks, i) => <div class="bn" data-node={`i${i}`}>{ks.map((k) => <span>{k}</span>)}</div>)}</div>
-        <div class="lvl leaves">{leaves.map((ks, i) => <div class="bn leaf" data-node={`l${i}`}>{ks.map((k) => <span data-key={k}>{k}</span>)}</div>)}</div>
+        <div class="lvl" style="--n:1"><div class="bn" data-node="r">{root.map((k) => <span>{k}</span>)}</div></div>
+        <svg class="edges" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+          {upper.map((e) => <path data-edge={e.id} d={e.d} />)}
+        </svg>
+        <div class="lvl" style="--n:3">{inner.map((ks, i) => <div class="bn" data-node={`i${i}`}>{ks.map((k) => <span>{k}</span>)}</div>)}</div>
+        <svg class="edges" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true">
+          {lower.map((e) => <path data-edge={e.id} d={e.d} />)}
+        </svg>
+        <div class="lvl leaves" style="--n:6">
+          {leaves.map((ks, i) => (
+            <div class="cell"><div class="bn leaf" data-node={`l${i}`}>{ks.map((k) => <span data-key={k}>{k}</span>)}</div></div>
+          ))}
+        </div>
       </div>
       <div class="stats mono">
         <div><span class="k">index</span><b data-out="index">—</b><span class="u">nodes</span></div>
@@ -55,17 +70,17 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   {kind === 'cpu' && (
     <div class="stage">
       <div class="pipe" data-pipe>
-        {['IF', 'ID', 'EX', 'MEM', 'WB'].map((s) => (
+        {['IF', 'ID', 'EX', 'MEM', 'WB'].map((s, i) => (
           <div class="ps">
             <span class="ps-name mono">{s}</span>
-            <span class="ps-slot" data-slot={s}>—</span>
+            <span class="ps-slot" data-slot={s}>{pipeStart[i] ?? '—'}</span>
           </div>
         ))}
       </div>
       <div class="stats mono">
-        <div><span class="k">cycle</span><b data-out="cycle">0</b></div>
+        <div><span class="k">cycle</span><b data-out="cycle">4</b></div>
         <div><span class="k">retired</span><b data-out="retired">0</b></div>
-        <div><span class="k">pc</span><b data-out="pc">0x00</b></div>
+        <div><span class="k">pc</span><b data-out="pc">0x10</b></div>
       </div>
     </div>
   )}
@@ -130,7 +145,8 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
       };
       const clear = () => lab.querySelectorAll('.on,.hit,.scan').forEach((n) => n.classList.remove('on', 'hit', 'scan'));
       const visit = async (path: string[]) => {
-        for (const id of path) {
+        for (const [n, id] of path.entries()) {
+          if (n > 0) lab.querySelector(`[data-edge="${path[n - 1]}-${id}"]`)?.classList.add('on');
           lab.querySelector(`[data-node="${id}"]`)?.classList.add('on');
           await wait(T(380));
         }
@@ -212,8 +228,9 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
     if (lab.dataset.lab === 'cpu') {
       const stages = ['IF', 'ID', 'EX', 'MEM', 'WB'];
       const prog = ['addi', 'lw', 'add', 'beq', 'sw', 'sltiu', 'lbu', 'bgeu', 'sra', 'jal'];
-      let pipe: (string | null)[] = [null, null, null, null, null];
-      let pc = 0, cycle = 0, retired = 0;
+      // Same in-flight state as the static markup: addi, lw, add, beq fetched in cycles 1-4.
+      let pipe: (string | null)[] = ['beq', 'add', 'lw', 'addi', null];
+      let pc = 4, cycle = 4, retired = 0;
       const slot = (s: string) => lab.querySelector<HTMLElement>(`[data-slot="${s}"]`)!;
       const render = (flash?: Record<string, string>) => {
         stages.forEach((s, i) => {
@@ -278,6 +295,8 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   }
   .lab-bar {
     display: flex;
+    flex-wrap: wrap;
+    white-space: nowrap;
     align-items: center;
     gap: 0.55rem;
     color: var(--muted);
@@ -287,18 +306,40 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   .lab-sim { margin-left: auto; color: var(--amber); }
   .stage { min-height: 11rem; overflow-x: auto; }
   .lab { min-width: 0; max-width: 100%; }
-  @media (max-width: 30rem) {
-    .bn span { padding: 0.28rem 0.3rem; }
-    .bn { font-size: 0.66rem; }
-    .leaves { gap: 0.2rem; }
-    .portal { grid-template-columns: 1fr 1.2rem 1fr; }
-    .ps-slot { font-size: 0.68rem; }
-  }
 
   /* B+ tree */
-  .tree { display: grid; gap: 1.1rem; }
-  .lvl { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: nowrap; }
-  .leaves { gap: 0.35rem; }
+  /* min-width: below this the stage scrolls sideways instead of letting leaves overlap. */
+  .tree { --half: 0.45rem; display: grid; min-width: 17.5rem; }
+  /* Equal columns with no gap: node centres sit exactly at the edge endpoints. */
+  .lvl { display: grid; grid-template-columns: repeat(var(--n), 1fr); justify-items: center; }
+  .edges { display: block; width: 100%; height: 1.15rem; overflow: visible; }
+  .edges path { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke 0.25s; }
+  .edges path.on { stroke: var(--cyan); }
+  .leaves { justify-items: stretch; }
+  .cell { position: relative; padding: 0 var(--half); min-width: 0; }
+  .leaf { justify-content: center; }
+  .leaf span { flex: 1; text-align: center; }
+  /* Sibling links between leaves, the pointers a range scan follows. */
+  .cell + .cell::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--half) * -1);
+    width: calc(var(--half) * 2 - 3px);
+    top: 50%;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .cell + .cell::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--half) - 4px);
+    top: calc(50% - 3px);
+    border: 3px solid transparent;
+    border-right-width: 0;
+    border-left: 4px solid var(--line-strong);
+  }
+  .cell:has(> .scan) + .cell:has(> .scan)::before { background: var(--amber); }
+  .cell:has(> .scan) + .cell:has(> .scan)::after { border-left-color: var(--amber); }
   .bn {
     display: flex;
     border: 1px solid var(--line-strong);
@@ -323,6 +364,16 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   .pane { border: 1px solid var(--line-strong); border-radius: 2px; background: #0f1622; padding: 0.55rem; min-height: 11rem; }
   .pane-title { margin: 0 0 0.5rem; color: var(--cyan); }
   .msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  /* Idle hint in the empty target pane; hidden while a conversion runs. */
+  .lab:not(.flowing) .msgs:empty::before {
+    content: 'awaiting conversion · fidelity check ready';
+    display: block;
+    padding: 0.3rem 0.1rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
   .m { font-family: var(--mono); font-size: 0.66rem; line-height: 1.35; padding: 0.3rem 0.4rem; border-radius: 2px; border-left: 2px solid var(--line-strong); background: rgba(255, 255, 255, 0.02); color: var(--ink-soft); transition: opacity 0.25s, transform 0.25s; }
   .m.user { border-left-color: var(--amber); }
   .m.tool { border-left-color: #8a96a8; }
@@ -363,6 +414,16 @@ const leaves = [['2', '5'], ['11', '14'], ['17', '23'], ['27', '31'], ['42', '48
   .controls button:active { transform: translateY(1px); }
   .busy .controls button { opacity: 0.55; cursor: progress; }
   .status { margin: 0.75rem 0 0; color: var(--ink-soft); min-height: 1.3em; }
+
+  /* Narrow screens. Kept after the base rules so these overrides win. */
+  @media (max-width: 30rem) {
+    .bn span { padding: 0.28rem 0.3rem; }
+    .bn { font-size: 0.66rem; }
+    .tree { --half: 0.22rem; }
+    .leaf span { padding: 0.28rem 0.16rem; }
+    .portal { grid-template-columns: 1fr 1.2rem 1fr; }
+    .ps-slot { font-size: 0.68rem; }
+  }
 
   @keyframes arrive { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
   @keyframes hop { 50% { transform: translateY(-4px); opacity: 0.5; } }
