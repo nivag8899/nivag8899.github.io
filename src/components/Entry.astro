@@ -1,0 +1,48 @@
+---
+interface Props {
+  heading: string;
+  subheading: string;
+  location: string;
+  dates: string;
+}
+const { heading, subheading, location, dates } = Astro.props;
+---
+
+<article class="entry">
+  <div class="row">
+    <h3 class="heading">{heading}</h3>
+    <span class="dates">{dates}</span>
+  </div>
+  <p class="sub">{subheading} · {location}</p>
+  <slot />
+</article>
+
+<style>
+  .entry + .entry {
+    margin-top: 1.6rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.1rem 1rem;
+  }
+  .heading {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  .dates {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sub {
+    color: var(--muted);
+    margin: 0.15rem 0 0;
+  }
+  .entry :global(.summary) {
+    margin: 0.55rem 0 0;
+  }
+</style>

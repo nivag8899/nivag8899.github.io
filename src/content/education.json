@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "hust",
+    "order": 1,
+    "institution": "Huazhong University of Science and Technology",
+    "program": "B.Eng. in Computer Science and Technology",
+    "location": "Wuhan, China",
+    "start": "09/2021",
+    "end": "06/2025"
+  },
+  {
+    "id": "uc-berkeley",
+    "order": 2,
+    "institution": "University of California, Berkeley",
+    "program": "Visiting Program in Computer Science",
+    "location": "Berkeley, CA",
+    "start": "01/2024",
+    "end": "05/2024"
+  }
+]
