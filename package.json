@@ -13,6 +13,7 @@
     "check": "astro check",
     "test": "vitest run",
     "ci": "astro check && astro build && vitest run",
+    "shots": "playwright test",
     "astro": "astro"
   },
   "dependencies": {
@@ -20,6 +21,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.4",
     "node-html-parser": "^9.0.7",
     "typescript": "^6.0.3",

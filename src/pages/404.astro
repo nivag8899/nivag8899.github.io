@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found — Xi Gao" description="This page could not be found.">
+  <section class="notfound">
+    <h1>Page not found</h1>
+    <p>The page you were looking for does not exist.</p>
+    <p><a href="/">Back to the home page</a></p>
+  </section>
+
+  <style>
+    .notfound {
+      margin-top: 0;
+    }
+    .notfound h1 {
+      font-size: 2rem;
+      margin: 0 0 0.75rem;
+    }
+  </style>
+</BaseLayout>
