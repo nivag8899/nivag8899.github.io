@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { albums } from '../data/photos';
 
 interface Props {
   title: string;
@@ -11,9 +12,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const home = current === 'home' ? '' : '/';
 const nav = [
   { href: `${home}#about`, label: 'About' },
-  { href: `${home}#experience`, label: 'Experience' },
+  { href: `${home}#experience`, label: 'Work' },
   { href: `${home}#projects`, label: 'Projects' },
   { href: '/photography', label: 'Photography', active: current === 'photography' },
+];
+interface Command { label: string; hint: string; href?: string; action?: string }
+const commands: Command[] = [
+  ...nav.map((n) => ({ label: `Go to ${n.label}`, hint: 'jump', href: n.href })),
+  ...albums.map((a) => ({ label: `Album: ${a.title}`, hint: 'photos', href: `/photography#${a.id}` })),
+  { label: 'Copy email address', hint: 'action', action: 'copy-email' },
+  { label: 'Open GitHub', hint: 'link', href: 'https://github.com/nivag8899' },
+  { label: 'Toggle blueprint grid', hint: 'easter egg', action: 'blueprint' },
 ];
 const year = new Date().getFullYear();
 ---
@@ -26,7 +35,7 @@ const year = new Date().getFullYear();
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0c0c0d" />
+    <meta name="theme-color" content="#080b11" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
@@ -43,12 +52,11 @@ const year = new Date().getFullYear();
         <nav aria-label="Primary">
           <ul>
             {nav.map((item) => (
-              <li>
-                <a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
-              </li>
+              <li><a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a></li>
             ))}
           </ul>
         </nav>
+        <button class="kbar-btn mono" type="button" data-kbar-open aria-label="⌘K command menu">⌘K</button>
       </div>
     </header>
 
@@ -58,83 +66,172 @@ const year = new Date().getFullYear();
 
     <footer class="footer">
       <div class="container footer-inner">
-        <p>© {year} Xi Gao</p>
+        <p class="mono">© {year} XI GAO</p>
         <p class="muted">Photographs taken on an Olympus OM-D E-M1 Mark III.</p>
+        <button class="colophon-btn mono" type="button" data-colophon-open>Colophon</button>
       </div>
     </footer>
+
+    <dialog class="kbar" data-kbar aria-label="Command menu">
+      <input class="kbar-input" type="text" placeholder="Type a command or search…" aria-label="Search commands" data-kbar-input />
+      <ul class="kbar-list" role="listbox" data-kbar-list>
+        {commands.map((c) => (
+          <li role="option" data-href={c.href} data-action={c.action} data-label={c.label.toLowerCase()} tabindex="-1">
+            <span>{c.label}</span><span class="mono hint">{c.hint}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="kbar-foot mono">↑↓ to move · ↵ to run · esc to close</p>
+    </dialog>
+
+    <dialog class="colophon" data-colophon aria-label="Colophon">
+      <h2>Colophon</h2>
+      <dl>
+        <dt class="mono">Typography</dt><dd>Instrument Serif, Inter and JetBrains Mono, all self-hosted.</dd>
+        <dt class="mono">Build</dt><dd>Astro 7, static output. No trackers and no third-party requests. Photos served as AVIF and WebP with metadata stripped.</dd>
+        <dt class="mono">Camera bag</dt><dd>Olympus OM-D E-M1 Mark III with the M.Zuiko 7-14, 12-40 and 40-150mm f/2.8 PRO lenses.</dd>
+        <dt class="mono">Source</dt><dd><a class="link-arrow" href="https://github.com/nivag8899/nivag8899.github.io">nivag8899/nivag8899.github.io <span class="arrow" aria-hidden="true">↗</span></a></dd>
+      </dl>
+      <form method="dialog"><button class="colophon-close mono">close</button></form>
+    </dialog>
+
+    <div class="toast mono" data-toast role="status" aria-live="polite"></div>
+
+    <script>
+      const kbar = document.querySelector<HTMLDialogElement>('[data-kbar]')!;
+      const input = kbar.querySelector<HTMLInputElement>('[data-kbar-input]')!;
+      const items = [...kbar.querySelectorAll<HTMLElement>('[data-kbar-list] li')];
+      const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+      let sel = 0;
+      const visible = () => items.filter((i) => !i.hidden);
+      const paint = () => visible().forEach((i, n) => i.classList.toggle('sel', n === sel));
+      const say = (msg: string) => {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+      };
+      const open = () => { input.value = ''; items.forEach((i) => (i.hidden = false)); sel = 0; paint(); kbar.showModal(); input.focus(); };
+      const run = (el?: HTMLElement) => {
+        if (!el) return;
+        kbar.close();
+        if (el.dataset.href) location.href = el.dataset.href;
+        else if (el.dataset.action === 'copy-email') {
+          navigator.clipboard?.writeText('isgavin.gao@gmail.com').then(() => say('Email copied'), () => say('isgavin.gao@gmail.com'));
+        } else if (el.dataset.action === 'blueprint') {
+          const on = document.documentElement.classList.toggle('blueprint');
+          say(on ? 'Blueprint grid on' : 'Blueprint grid off');
+        }
+      };
+      document.querySelector('[data-kbar-open]')!.addEventListener('click', open);
+      addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); kbar.open ? kbar.close() : open(); }
+      });
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        items.forEach((i) => (i.hidden = !!q && !i.dataset.label!.includes(q)));
+        sel = 0; paint();
+      });
+      kbar.addEventListener('keydown', (e) => {
+        const v = visible();
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % v.length; paint(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + v.length) % v.length; paint(); }
+        if (e.key === 'Enter') { e.preventDefault(); run(v[sel]); }
+      });
+      items.forEach((i) => i.addEventListener('click', () => run(i)));
+      kbar.addEventListener('click', (e) => { if (e.target === kbar) kbar.close(); });
+
+      const colophon = document.querySelector<HTMLDialogElement>('[data-colophon]')!;
+      document.querySelector('[data-colophon-open]')!.addEventListener('click', () => colophon.showModal());
+      colophon.addEventListener('click', (e) => { if (e.target === colophon) colophon.close(); });
+    </script>
 
     <style>
       .topbar {
         position: sticky;
         top: 0;
         z-index: 50;
-        background: rgba(12, 12, 13, 0.72);
-        backdrop-filter: saturate(160%) blur(14px);
-        -webkit-backdrop-filter: saturate(160%) blur(14px);
+        background: rgba(8, 11, 17, 0.7);
+        backdrop-filter: saturate(150%) blur(12px);
+        -webkit-backdrop-filter: saturate(150%) blur(12px);
         border-bottom: 1px solid var(--line);
       }
-      .topbar-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 3.75rem;
-        gap: 1rem;
-      }
-      .brand {
-        font-family: var(--serif);
-        font-size: 1.45rem;
-        letter-spacing: 0.01em;
-      }
-      nav ul {
-        display: flex;
-        gap: 0.25rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
+      .topbar-inner { display: flex; align-items: center; gap: 1rem; height: 3.5rem; }
+      .brand { font-family: var(--serif); font-size: 1.4rem; flex: none; }
+      nav { margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+      nav::-webkit-scrollbar { display: none; }
+      nav ul { display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0; }
       nav a {
         display: block;
-        padding: 0.4rem 0.7rem;
-        border-radius: 999px;
-        font-size: 0.9rem;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.88rem;
         color: var(--ink-soft);
-        transition: color 0.2s var(--ease), background 0.2s var(--ease);
+        white-space: nowrap;
+        border-bottom: 1px solid transparent;
+        transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
       }
-      nav a:hover,
-      nav a[aria-current='page'] {
+      nav a:hover, nav a[aria-current='page'] { color: var(--ink); border-color: var(--cyan); }
+      @media (max-width: 30rem) {
+        nav a { padding: 0.35rem 0.38rem; font-size: 0.82rem; }
+        .topbar-inner { gap: 0.6rem; }
+      }
+      .kbar-btn {
+        flex: none;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        padding: 0.25rem 0.45rem;
+        cursor: pointer;
+      }
+      .kbar-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+      .footer { margin-top: 6rem; border-top: 1px solid var(--line); }
+      .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; padding: 2rem 1.25rem 2.5rem; font-size: 0.88rem; }
+      .footer p { margin: 0; }
+      .colophon-btn { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; border-bottom: 1px solid var(--line-strong); }
+      .colophon-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+      dialog.kbar, dialog.colophon {
+        width: min(36rem, calc(100vw - 2rem));
+        margin: 12vh auto auto;
+        padding: 0;
         color: var(--ink);
-        background: rgba(255, 255, 255, 0.07);
+        background: #0d121b;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
       }
-      @media (max-width: 34rem) {
-        nav li:not(:last-child) {
-          display: none;
-        }
+      dialog::backdrop { background: rgba(4, 6, 10, 0.6); backdrop-filter: blur(3px); }
+      .kbar-input { width: 100%; padding: 1rem 1.1rem; font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); outline: none; }
+      .kbar-list { list-style: none; margin: 0; padding: 0.4rem; max-height: 50vh; overflow: auto; }
+      .kbar-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.7rem; border-radius: 2px; cursor: pointer; }
+      .kbar-list li.sel, .kbar-list li:hover { background: rgba(124, 198, 214, 0.1); }
+      .kbar-list .hint { color: var(--muted); }
+      .kbar-foot { margin: 0; padding: 0.6rem 1.1rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+      dialog.colophon { padding: 1.5rem 1.6rem 1.25rem; }
+      .colophon h2 { font-family: var(--serif); font-weight: 400; font-size: 2rem; margin: 0 0 1rem; }
+      .colophon dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem 1rem; margin: 0; }
+      .colophon dt { color: var(--cyan); padding-top: 0.2rem; }
+      .colophon dd { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+      .colophon-close { margin-top: 1.25rem; background: none; border: 1px solid var(--line-strong); color: var(--ink-soft); padding: 0.35rem 0.7rem; border-radius: 2px; cursor: pointer; }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        z-index: 90;
+        transform: translate(-50%, 1rem);
+        opacity: 0;
+        pointer-events: none;
+        background: #0d121b;
+        border: 1px solid var(--cyan);
+        color: var(--ink);
+        padding: 0.55rem 0.9rem;
+        border-radius: 2px;
+        transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
       }
-      .footer {
-        margin-top: 6rem;
-        border-top: 1px solid var(--line);
-      }
-      .footer-inner {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 0.5rem 2rem;
-        padding: 2rem 1.25rem 2.5rem;
-        font-size: 0.9rem;
-      }
-      .footer p {
-        margin: 0;
-      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
     </style>
-    <script>
-      // Cursor spotlight for elements marked data-spotlight.
-      for (const el of document.querySelectorAll<HTMLElement>('[data-spotlight]')) {
-        el.addEventListener('pointermove', (e) => {
-          const r = el.getBoundingClientRect();
-          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-          el.style.setProperty('--my', `${e.clientY - r.top}px`);
-        });
-      }
-    </script>
   </body>
 </html>

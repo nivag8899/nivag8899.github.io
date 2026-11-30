@@ -1,7 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
 import { albums, allPhotos } from '../data/photos';
+
+const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.photos.length, 0));
 ---
 
 <BaseLayout
@@ -11,85 +14,116 @@ import { albums, allPhotos } from '../data/photos';
 >
   <section class="intro">
     <div class="container">
-      <p class="eyebrow">Photography</p>
+      <p class="eyebrow">Photography · {allPhotos.length} frames · {albums.length} places</p>
       <h1>Rooftops, <em>blue hour</em> and long walks.</h1>
       <p class="lede">
-        {allPhotos.length} photographs from {albums.length} places, shot on an Olympus OM-D E-M1 Mark III with the
-        7-14, 12-40 and 40-150 PRO zooms. Click any photo to view it larger.
+        Shot on an Olympus OM-D E-M1 Mark III with the 7-14, 12-40 and 40-150mm f/2.8 PRO zooms. Open any frame to view it
+        larger; use the arrow keys or swipe to move through the roll.
       </p>
-      <nav class="album-nav" aria-label="Albums">
-        {albums.map((a) => <a href={`#${a.id}`}>{a.title}</a>)}
-      </nav>
+      <div class="bar">
+        <nav class="album-nav" aria-label="Albums">
+          {albums.map((a, i) => <a href={`#${a.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {a.title}</a>)}
+        </nav>
+        <div class="views mono" role="group" aria-label="View" data-views hidden>
+          <button type="button" aria-pressed="true" data-view="gallery">Gallery</button>
+          <button type="button" aria-pressed="false" data-view="sheet">Contact sheet</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  {
-    albums.map((album, i) => (
-      <section class="album" id={album.id} aria-label={album.title}>
-        <div class="container">
-          <header class="album-head reveal">
-            <span class="section-index">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h2 class="section-title">{album.title}</h2>
-              <p class="muted">{album.note}</p>
-            </div>
-          </header>
-          <PhotoGrid photos={album.photos} />
-        </div>
-      </section>
-    ))
-  }
+  <div class="view-gallery" data-panel="gallery">
+    {
+      albums.map((album, i) => (
+        <section class="album" id={album.id} aria-label={album.title}>
+          <div class="container">
+            <header class="album-head reveal">
+              <span class="section-index">§{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h2 class="section-title">{album.title}</h2>
+                <p class="muted">{album.note}</p>
+              </div>
+              <span class="count mono">{album.photos.length} frames</span>
+            </header>
+            <PhotoGrid photos={album.photos} start={starts[i]} />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="view-sheet" data-panel="sheet" hidden aria-label="Contact sheet">
+    <div class="container">
+      <div class="sheet">
+        {allPhotos.map((p, i) => (
+          <a href={`#${p.id}`} class="frame" data-jump={p.id}>
+            <Picture src={p.src} alt={p.title} widths={[240, 400]} sizes="(min-width: 64rem) 12vw, 30vw" formats={['avif', 'webp']} loading="lazy" />
+            <span class="mono">{String(i + 1).padStart(2, '0')}A</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
-<style>
-  .intro {
-    padding: 5rem 0 1rem;
+<script>
+  const views = document.querySelector<HTMLElement>('[data-views]');
+  if (views) {
+    views.hidden = false;
+    const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+    const set = (v: string) => {
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== v));
+      views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    };
+    views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => set(b.dataset.view!)));
+    // Clicking a frame on the contact sheet jumps to it in the gallery.
+    document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) =>
+      a.addEventListener('click', () => set('gallery')),
+    );
   }
+</script>
+
+<style>
+  .intro { padding: 5.5rem 0 1rem; }
   h1 {
     font-family: var(--serif);
     font-weight: 400;
-    font-size: clamp(2.8rem, 7vw, 5.5rem);
-    line-height: 1;
+    font-size: clamp(3rem, 7.5vw, 6rem);
+    line-height: 0.95;
     letter-spacing: -0.02em;
-    margin: 0.75rem 0 1.25rem;
-    max-width: 16ch;
+    margin: 0.9rem 0 1.4rem;
+    max-width: 15ch;
   }
-  h1 em {
-    color: var(--accent);
+  h1 em { color: var(--cyan); }
+  .lede { max-width: 44rem; color: var(--ink-soft); font-size: 1.08rem; margin: 0 0 2rem; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .album-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .album-nav a { font-size: 0.92rem; color: var(--ink-soft); border-bottom: 1px solid transparent; padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
+  .album-nav a .mono { color: var(--cyan); font-size: 0.72rem; margin-right: 0.2rem; }
+  .album-nav a:hover { color: var(--ink); border-color: var(--cyan); }
+  .views { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px; }
+  .views[hidden] { display: none; }
+  .views button { background: none; border: 0; color: var(--muted); padding: 0.35rem 0.7rem; cursor: pointer; font: inherit; border-radius: 1px; }
+  .views button[aria-pressed='true'] { background: rgba(124, 198, 214, 0.14); color: var(--ink); }
+
+  .album { padding-top: 5rem; }
+  .album-head { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 1.25rem; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .album-head p { margin: 0.45rem 0 0; }
+  .album-head .section-index { padding-bottom: 0.55rem; }
+  .count { color: var(--muted); padding-bottom: 0.55rem; }
+
+  .view-sheet { padding-top: 3rem; }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1.1rem 0.6rem;
+    padding: 1.25rem;
+    background: #05070b;
+    border: 1px solid var(--line);
+    border-radius: 2px;
   }
-  .lede {
-    max-width: 44rem;
-    color: var(--ink-soft);
-    font-size: 1.1rem;
-    margin: 0 0 1.75rem;
-  }
-  .album-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .album-nav a {
-    font-size: 0.88rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    color: var(--ink-soft);
-    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-  }
-  .album-nav a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-  .album {
-    padding-top: 4.5rem;
-  }
-  .album-head {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    margin-bottom: 1.75rem;
-  }
-  .album-head p {
-    margin: 0.5rem 0 0;
-  }
+  .frame { display: block; }
+  .frame :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid #1d2430; transition: transform 0.25s var(--ease), border-color 0.25s; }
+  .frame:hover :global(img) { transform: scale(1.06); border-color: var(--cyan); position: relative; z-index: 1; }
+  .frame span { display: block; margin-top: 0.3rem; color: var(--amber); font-size: 0.68rem; }
 </style>

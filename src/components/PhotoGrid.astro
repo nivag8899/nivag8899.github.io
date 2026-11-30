@@ -4,122 +4,117 @@ import type { Photo } from '../data/photos';
 
 interface Props {
   photos: Photo[];
-  columns?: 2 | 3;
+  /** Frame-number offset so numbering continues across albums. */
+  start?: number;
+  /** Show the first photo as a wide lead frame. */
+  lead?: boolean;
 }
-const { photos, columns = 3 } = Astro.props;
+const { photos, start = 0, lead = true } = Astro.props;
 
-// A large version for the lightbox / direct link (metadata stripped by the image service).
+// Lead with the first landscape frame so the wide crop never cuts a portrait.
+const firstWide = photos.findIndex((p) => p.src.width >= p.src.height);
+const ordered = lead && firstWide > 0 ? [photos[firstWide], ...photos.filter((_, i) => i !== firstWide)] : photos;
+
 const items = await Promise.all(
-  photos.map(async (p) => ({
+  ordered.map(async (p) => ({
     photo: p,
+    portrait: p.src.height > p.src.width,
     full: await getImage({ src: p.src, width: Math.min(2400, p.src.width), format: 'webp', quality: 82 }),
   })),
 );
+
 ---
 
-<ul class:list={['photo-grid', `cols-${columns}`]} data-lightbox>
+<ul class="curated" data-lightbox>
   {
-    items.map(({ photo, full }) => (
-      <li class="tile reveal">
-        <a href={full.src} data-full={full.src} data-caption={photo.title} aria-label={`Open “${photo.title}” full size`}>
-          <Picture
-            src={photo.src}
-            alt={photo.title}
-            widths={[480, 800, 1200]}
-            sizes={columns === 3 ? '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw' : '(min-width: 40rem) 50vw, 100vw'}
-            formats={['avif', 'webp']}
-            loading="lazy"
-          />
-          <span class="cap">{photo.title}</span>
-        </a>
-      </li>
-    ))
+    items.map(({ photo, portrait, full }, i) => {
+      const isLead = lead && i === 0;
+      const frame = `${String(start + i + 1).padStart(2, '0')}A`;
+      return (
+        <li id={photo.id} class:list={['tile', 'reveal', { lead: isLead }]} style={`--ar:${(photo.src.width / photo.src.height).toFixed(4)}`}>
+          <a href={full.src} data-full={full.src} data-caption={photo.title} data-mood={photo.mood} data-frame={frame}>
+            <Picture
+              src={photo.src}
+              alt=""
+              widths={isLead ? [960, 1600, 2400] : [480, 800, 1200]}
+              sizes={isLead ? '(min-width: 72rem) 68rem, 100vw' : '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw'}
+              formats={['avif', 'webp']}
+              loading="lazy"
+            />
+            <span class="cap"><span class="mono">{frame}</span> {photo.title}</span>
+          </a>
+        </li>
+      );
+    })
   }
 </ul>
 
 <style>
-  .photo-grid {
+  /* Justified rows: each tile grows in proportion to its aspect ratio, so every
+     row fills the width exactly and no photo is cropped (except the wide lead). */
+  .curated {
     list-style: none;
     margin: 0;
     padding: 0;
-    columns: 1;
-    column-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
-  @media (min-width: 40rem) {
-    .photo-grid { columns: 2; }
-  }
-  @media (min-width: 64rem) {
-    .photo-grid.cols-3 { columns: 3; }
-  }
-  .tile {
-    break-inside: avoid;
-    margin: 0 0 1rem;
-  }
-  .tile a {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    border-radius: 10px;
-    background: var(--bg-raise);
-  }
-  .tile :global(img) {
-    width: 100%;
-    height: auto;
-    transition: transform 0.7s var(--ease), filter 0.7s var(--ease);
-  }
-  .tile a:hover :global(img) {
-    transform: scale(1.035);
-  }
+  .tile { flex: var(--ar) 1 calc(var(--ar) * 9rem); min-width: 0; }
+  @media (min-width: 40rem) { .tile { flex-basis: calc(var(--ar) * 13rem); } }
+  @media (min-width: 64rem) { .tile { flex-basis: calc(var(--ar) * 15rem); } }
+  .tile.lead { flex: 1 1 100%; }
+  .tile a { position: relative; display: block; overflow: hidden; border-radius: 2px; background: var(--bg-raise); }
+  .tile :global(picture), .tile :global(img) { display: block; width: 100%; }
+  .tile :global(img) { height: auto; aspect-ratio: var(--ar); object-fit: cover; transition: transform 0.8s var(--ease); }
+  .tile.lead :global(img) { aspect-ratio: 21 / 9; }
+  .tile a:hover :global(img) { transform: scale(1.03); }
   .cap {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 2.2rem 0.9rem 0.75rem;
+    padding: 2rem 0.85rem 0.7rem;
     font-size: 0.85rem;
-    color: #fff;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    color: #f2f5f8;
+    background: linear-gradient(to top, rgba(4, 6, 10, 0.75), transparent);
     opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    transition: opacity 0.3s var(--ease);
   }
-  .tile a:hover .cap,
-  .tile a:focus-visible .cap {
-    opacity: 1;
-    transform: none;
-  }
-  @media (hover: none) {
-    .cap { opacity: 1; transform: none; }
-  }
+  .cap .mono { color: var(--cyan); margin-right: 0.35rem; }
+  .tile a:hover .cap, .tile a:focus-visible .cap, .tile.lead .cap { opacity: 1; }
+  @media (hover: none) { .cap { opacity: 1; } }
 </style>
 
 <script>
-  // Progressive enhancement: without JS each tile is a plain link to the large image.
   function setup() {
     let dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
     if (!dialog) {
       dialog = document.createElement('dialog');
       dialog.className = 'lightbox';
+      dialog.setAttribute('aria-label', 'Photo viewer');
       dialog.innerHTML =
-        '<figure><img alt="" /><figcaption></figcaption></figure>' +
+        '<div class="lb-glow"></div><figure><img alt="" /><figcaption><span class="lb-count"></span><span class="lb-cap"></span></figcaption></figure>' +
         '<button class="lb-close" type="button" aria-label="Close">×</button>' +
         '<button class="lb-prev" type="button" aria-label="Previous photo">‹</button>' +
         '<button class="lb-next" type="button" aria-label="Next photo">›</button>';
       document.body.append(dialog);
     }
     const img = dialog.querySelector('img')!;
-    const cap = dialog.querySelector('figcaption')!;
+    const cap = dialog.querySelector<HTMLElement>('.lb-cap')!;
+    const count = dialog.querySelector<HTMLElement>('.lb-count')!;
+    const glow = dialog.querySelector<HTMLElement>('.lb-glow')!;
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox] a[data-full]')];
     let index = 0;
-
     const show = (i: number) => {
       index = (i + links.length) % links.length;
       const a = links[index];
       img.src = a.dataset.full!;
       img.alt = a.dataset.caption ?? '';
       cap.textContent = a.dataset.caption ?? '';
+      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
+      glow.style.background = `radial-gradient(60% 60% at 50% 45%, ${a.dataset.mood ?? '#1a2433'}55, transparent 70%)`;
     };
-
     links.forEach((a, i) =>
       a.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -131,12 +126,18 @@ const items = await Promise.all(
     dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog!.close());
     dialog.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
     dialog.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog!.close();
-    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog!.close(); });
     dialog.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') show(index - 1);
       if (e.key === 'ArrowRight') show(index + 1);
+    });
+    let x0: number | null = null;
+    dialog.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+      x0 = null;
     });
   }
   setup();
@@ -151,13 +152,14 @@ const items = await Promise.all(
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgba(8, 8, 9, 0.94);
+    background: rgba(5, 7, 11, 0.96);
     color: var(--ink);
+    overflow: hidden;
   }
-  dialog.lightbox::backdrop {
-    background: rgba(0, 0, 0, 0.6);
-  }
+  dialog.lightbox::backdrop { background: rgba(0, 0, 0, 0.6); }
+  dialog.lightbox .lb-glow { position: absolute; inset: 0; transition: background 0.6s ease; pointer-events: none; }
   dialog.lightbox figure {
+    position: relative;
     margin: 0;
     height: 100%;
     display: flex;
@@ -167,32 +169,27 @@ const items = await Promise.all(
     gap: 0.9rem;
     padding: 3.5rem 4rem 2rem;
   }
-  dialog.lightbox img {
-    max-width: 100%;
-    max-height: calc(100vh - 8rem);
-    object-fit: contain;
-    border-radius: 6px;
-  }
-  dialog.lightbox figcaption {
-    font-size: 0.9rem;
-    color: var(--ink-soft);
-  }
+  dialog.lightbox img { max-width: 100%; max-height: calc(100vh - 8rem); object-fit: contain; border-radius: 2px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  dialog.lightbox figcaption { display: flex; gap: 1rem; align-items: baseline; font-size: 0.9rem; color: var(--ink-soft); }
+  dialog.lightbox .lb-count { font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); }
   dialog.lightbox button {
     position: absolute;
-    border: 0;
-    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--line-strong);
+    background: rgba(8, 11, 17, 0.6);
     color: var(--ink);
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    font-size: 1.6rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 2px;
+    font-size: 1.4rem;
     line-height: 1;
     cursor: pointer;
   }
-  dialog.lightbox button:hover {
-    background: rgba(255, 255, 255, 0.16);
-  }
+  dialog.lightbox button:hover { border-color: var(--cyan); color: var(--cyan); }
   dialog.lightbox .lb-close { top: 1rem; right: 1rem; }
   dialog.lightbox .lb-prev { left: 1rem; top: 50%; transform: translateY(-50%); }
   dialog.lightbox .lb-next { right: 1rem; top: 50%; transform: translateY(-50%); }
+  @media (max-width: 40rem) {
+    dialog.lightbox figure { padding: 3.5rem 0.75rem 2rem; }
+    dialog.lightbox .lb-prev, dialog.lightbox .lb-next { top: auto; bottom: 1rem; transform: none; }
+  }
 </style>

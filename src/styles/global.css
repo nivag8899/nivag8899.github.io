@@ -1,22 +1,29 @@
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 
+/* Palette sampled from the blue-hour photographs: midnight base, ice-cyan
+   for interaction, a little sodium-lamp amber for highlights. */
 :root {
-  --bg: #0c0c0d;
-  --bg-raise: #141416;
-  --bg-card: #17171a;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --ink: #ededea;
-  --ink-soft: #c9c8c3;
-  --muted: #8f8e89;
-  --accent: #e9b872;
-  --accent-soft: rgba(233, 184, 114, 0.12);
+  --bg: #080b11;
+  --bg-raise: #0d121b;
+  --bg-card: #0f1520;
+  --line: rgba(160, 190, 220, 0.1);
+  --line-strong: rgba(160, 190, 220, 0.2);
+  --ink: #e8edf3;
+  --ink-soft: #b9c3cf;
+  --muted: #7c8796;
+  --cyan: #7cc6d6;
+  --cyan-soft: rgba(124, 198, 214, 0.1);
+  --amber: #f0b36a;
+  --accent: var(--cyan);
+  --accent-soft: var(--cyan-soft);
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --maxw: 72rem;
-  --radius: 14px;
+  --radius: 4px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: dark;
 }
@@ -36,21 +43,18 @@ body {
   font-family: var(--sans);
   font-size: 1.0625rem;
   line-height: 1.65;
-  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 img { display: block; max-width: 100%; height: auto; }
-
 a { color: inherit; text-decoration: none; }
-
-::selection { background: var(--accent); color: #111; }
+::selection { background: var(--cyan); color: #061018; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid var(--cyan);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 .container {
@@ -59,45 +63,63 @@ a { color: inherit; text-decoration: none; }
   margin: 0 auto;
   padding: 0 1.25rem;
 }
-
 @media (min-width: 48rem) {
   .container { padding: 0 2rem; }
 }
 
-/* Section layout: a small label column and a content column on wide screens. */
-.section {
-  padding: 5.5rem 0 1rem;
+.mono {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Sections: hairline top rule with a mono index, like a drawing's title block. */
+.section { padding: 6rem 0 1rem; }
+
 .section-head {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 2.25rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.section-head::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 3.5rem;
+  height: 1px;
+  background: var(--cyan);
 }
 
 .section-index {
-  font-family: var(--sans);
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
   font-variant-numeric: tabular-nums;
+  padding-bottom: 0.55rem;
 }
 
 .section-title {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
   margin: 0;
 }
-
 .section-title em { font-style: italic; color: var(--ink-soft); }
 
 .eyebrow {
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -113,49 +135,59 @@ a { color: inherit; text-decoration: none; }
   padding-bottom: 1px;
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-
-.link-arrow:hover { color: var(--accent); border-color: var(--accent); }
-
+.link-arrow:hover { color: var(--cyan); border-color: var(--cyan); }
 .link-arrow .arrow { transition: transform 0.25s var(--ease); }
 .link-arrow:hover .arrow { transform: translate(2px, -2px); }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-
 .tags li {
-  font-size: 0.78rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
   line-height: 1;
-  padding: 0.42rem 0.62rem;
-  border-radius: 999px;
-  color: var(--accent);
-  background: var(--accent-soft);
+  letter-spacing: 0.03em;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  color: var(--ink-soft);
 }
 
-/* Reveal on scroll where scroll-driven animations exist; static elsewhere. */
+/* Focus dimming: hovering one item in a list quiets its siblings. */
+@media (hover: hover) {
+  .dim-group:has(> .dim-item:hover) > .dim-item:not(:hover) { opacity: 0.5; }
+  .dim-group > .dim-item { transition: opacity 0.3s var(--ease); }
+}
+
+/* Crisp reveal, only where scroll-driven animations exist. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+      animation-range: entry 0% entry 28%;
     }
   }
 }
-
 @keyframes reveal {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Native cross-document page transitions (no router, no JS). */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.35s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  @view-transition { navigation: none; }
 }
 
 .skip-link {
@@ -163,38 +195,24 @@ a { color: inherit; text-decoration: none; }
   left: 1rem;
   top: -3rem;
   z-index: 100;
-  background: var(--accent);
-  color: #111;
+  background: var(--cyan);
+  color: #061018;
   padding: 0.5rem 0.9rem;
-  border-radius: 8px;
+  border-radius: 2px;
   font-weight: 600;
 }
-
 .skip-link:focus { top: 1rem; }
 
-/* Subtle film grain over the whole page (an inline SVG noise, no network). */
-body::after {
+/* Easter egg: a 12-column blueprint grid overlay (toggled from the ⌘K palette). */
+html.blueprint body::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 70;
   pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background:
+    linear-gradient(to right, rgba(124, 198, 214, 0.09) 1px, transparent 1px) 0 0 / calc((min(100vw, 72rem) - 4rem) / 12) 100%,
+    linear-gradient(to bottom, rgba(124, 198, 214, 0.06) 1px, transparent 1px) 0 0 / 100% 24px;
+  background-position: calc(50% - (min(100vw, 72rem) - 4rem) / 2) 0, 0 0;
 }
-
-/* Shimmering gradient text for display headings. */
-.shimmer {
-  background: linear-gradient(100deg, #f4efe6 0%, #f4efe6 38%, #e9b872 50%, #f4efe6 62%, #f4efe6 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 7s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  0%, 100% { background-position: 100% 0; }
-  50% { background-position: 0% 0; }
-}
-
+html.blueprint * { outline: 1px dashed rgba(124, 198, 214, 0.12); outline-offset: -1px; }

@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import moods from './moods.json';
 
 // Every photo under src/assets/photos, imported so astro:assets can generate
 // responsive, metadata-free variants at build time.
@@ -8,6 +9,8 @@ export interface Photo {
   id: string;
   title: string;
   src: ImageMetadata;
+  /** Subdued average colour, used for the lightbox glow. */
+  mood: string;
 }
 
 export interface Album {
@@ -20,7 +23,7 @@ export interface Album {
 function photo(id: string, title: string): Photo {
   const mod = files[`../assets/photos/${id}.jpg`];
   if (!mod) throw new Error(`Missing photo file: src/assets/photos/${id}.jpg`);
-  return { id, title, src: mod.default };
+  return { id, title, src: mod.default, mood: (moods as Record<string, string>)[id] ?? '#1a2433' };
 }
 
 export const albums: Album[] = [

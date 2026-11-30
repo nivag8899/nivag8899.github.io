@@ -64,3 +64,51 @@ for (const route of ['/', '/photography']) test(`${route} has no serious or crit
   const summary = serious.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}`).join('\n');
   expect(serious, `serious/critical a11y issues:\n${summary}`).toEqual([]);
 });
+
+test('labs respond to clicks', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const bt = page.locator('[data-lab="btree"]');
+  await bt.getByRole('button', { name: 'lookup 31' }).click();
+  await expect(bt.locator('[data-status]')).toContainText('found 31 after 3 node reads', { timeout: 5000 });
+  await expect(bt.locator('[data-key="31"].hit')).toHaveCount(1);
+  await bt.getByRole('button', { name: 'range 14–48' }).click();
+  await expect(bt.locator('[data-status]')).toContainText('keys in range', { timeout: 6000 });
+
+  const pt = page.locator('[data-lab="portal"]');
+  await pt.getByRole('button', { name: 'codex → opencode' }).click();
+  await expect(pt.locator('[data-status]')).toContainText('4/4 messages carried over', { timeout: 6000 });
+  await expect(pt.locator('[data-msgs="right"] li')).toHaveCount(4);
+
+  const cpu = page.locator('[data-lab="cpu"]');
+  await cpu.getByRole('button', { name: 'run ×8' }).click();
+  await expect(cpu.locator('[data-out="cycle"]')).toHaveText('8', { timeout: 6000 });
+  await cpu.getByRole('button', { name: 'branch mispredict' }).click();
+  await expect(cpu.locator('[data-status]')).toContainText('two bubbles inserted', { timeout: 6000 });
+  await cpu.getByRole('button', { name: 'trigger IRQ' }).click();
+  await expect(cpu.locator('[data-status]')).toContainText('mret returns', { timeout: 6000 });
+});
+
+test('command palette opens with Ctrl+K and runs the blueprint toggle', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('[data-kbar]')).toBeVisible();
+  await page.keyboard.type('blueprint');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveClass(/blueprint/);
+});
+
+test('photography contact sheet toggles', async ({ page }) => {
+  await page.goto('/photography', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Contact sheet' }).click();
+  await expect(page.locator('[data-panel="sheet"]')).toBeVisible();
+  await expect(page.locator('.sheet .frame')).toHaveCount(33);
+});
+
+for (const width of [360, 390]) for (const route of ['/', '/photography']) {
+  test(`${route} has no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(route, { waitUntil: 'networkidle' });
+    const [client, scroll] = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+}
