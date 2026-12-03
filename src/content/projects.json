@@ -6,7 +6,7 @@
     "art": "portal",
     "subtitle": "Python · TypeScript · Codex ⇄ OpenCode",
     "highlight": "Both directions verified against the real Codex and OpenCode CLIs",
-    "context": "Personal project",
+    "context": "Side project",
     "description": [
       "A tool to move a half-finished coding-agent session between Codex and OpenCode without losing the conversation.",
       "Every conversion produces a quantified fidelity report, verified against the real command-line tools."
@@ -25,7 +25,7 @@
     "art": "btree",
     "subtitle": "Java · B+ trees · joins · locking · recovery",
     "highlight": "~100× faster queries with B+ tree indexes on 100K records",
-    "context": "CS 186 Introduction to Database Systems · UC Berkeley",
+    "context": "Coursework · CS 186 Introduction to Database Systems · UC Berkeley",
     "dates": "01/2024 – 05/2024",
     "description": [
       "Built a single-node relational database engine in Java: page and buffer management, B+ tree indexing, nested-loop / sort-merge / hash joins, cost-based query optimization, multigranularity locking, and crash recovery with logging and checkpoints."
@@ -33,7 +33,8 @@
     "tech": [
       "Java"
     ],
-    "featured": true
+    "featured": true,
+    "onResume": true
   },
   {
     "id": "hardware-cpu",
@@ -42,7 +43,7 @@
     "art": "cpu",
     "subtitle": "Logisim · RISC-V subset",
     "highlight": "Single- and multi-level interrupts with dynamic branch prediction",
-    "context": "Project of Hardware System · Huazhong University of Science and Technology",
+    "context": "Coursework · Project of Hardware System · HUST",
     "description": [
       "A CPU built in Logisim implementing a RISC-V-style instruction subset, with single- and multi-level interrupts, a pipelined datapath, and dynamic branch prediction."
     ],
@@ -60,7 +61,7 @@
     "art": "gomoku",
     "subtitle": "C · Linux framebuffer · multi-touch · Bluetooth",
     "highlight": "Two boards, one game, played over Bluetooth",
-    "context": "Embedded Systems · Huazhong University of Science and Technology",
+    "context": "Coursework · Embedded Systems · HUST",
     "description": [
       "A Gomoku game in C for an embedded Linux board that draws to the framebuffer, takes multi-touch input, and lets two boards play each other over Bluetooth."
     ],
@@ -79,7 +80,7 @@
     "art": "fpga",
     "subtitle": "C · RVfpga · PlatformIO",
     "highlight": "GPIO · UART · seven-segment · interrupts · ADXL362",
-    "context": "Interface Techniques · Huazhong University of Science and Technology",
+    "context": "Coursework · Interface Techniques · HUST",
     "description": [
       "Embedded C on a RISC-V FPGA core (RVfpga) using PlatformIO, driving GPIO, UART, a seven-segment display, interrupts, and an ADXL362 accelerometer."
     ],
@@ -99,7 +100,7 @@
     "art": "orbits",
     "subtitle": "C · OpenGL",
     "highlight": "Orbits on different planes and a texture-mapped earth",
-    "context": "Computer Graphics · Huazhong University of Science and Technology",
+    "context": "Coursework · Computer Graphics · HUST",
     "description": [
       "An OpenGL scene of the solar system, with the earth orbiting the sun and the moon orbiting the earth, plus texture mapping and lighting."
     ],
@@ -117,7 +118,7 @@
     "art": "neural",
     "subtitle": "Python · TensorFlow",
     "highlight": "From a feed-forward net to a ResNet-style CNN",
-    "context": "Computer Vision · Huazhong University of Science and Technology",
+    "context": "Coursework · Computer Vision · HUST",
     "description": [
       "Course labs building feed-forward and convolutional networks from scratch: classifying 2-D Gaussian data, recognising MNIST digits with a ResNet-style module, and comparing two-digit images."
     ],
