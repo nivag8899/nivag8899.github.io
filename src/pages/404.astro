@@ -5,23 +5,66 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Page not found — Xi Gao" description="This page could not be found.">
   <section class="notfound">
     <div class="container">
-      <p class="eyebrow">Error 404 · frame not found</p>
-      <h1>This page wandered off.</h1>
-      <p class="muted">The page you were looking for does not exist.</p>
-      <p><a class="link-arrow" href="/">Back to the home page <span class="arrow" aria-hidden="true">→</span></a></p>
+      <div class="frame-box">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+        <p class="eyebrow">Error 404 · unexposed frame</p>
+        <h1>This page wandered off.</h1>
+        <p class="muted desc">Nothing was recorded at this address. Try one of the rolls below.</p>
+        <ul class="jumps">
+          <li><a class="link-arrow" href="/">Home <span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="link-arrow" href="/projects">Projects &amp; labs <span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="link-arrow" href="/photography">Photography <span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .notfound {
-    padding: 8rem 0 4rem;
+    padding: 5.5rem 0 3rem;
   }
+  .frame-box {
+    position: relative;
+    padding: 3rem 2rem;
+    border: 1px dashed var(--line-strong);
+    background: var(--bg-raise);
+    border-radius: 3px;
+    max-width: 48rem;
+  }
+  @media (min-width: 48rem) {
+    .frame-box { padding: 3.75rem 3.25rem; }
+  }
+  .corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--cyan);
+    border-style: solid;
+    border-width: 0;
+  }
+  .tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  .tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+  .bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+  .br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
   h1 {
     font-family: var(--serif);
     font-weight: 400;
-    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-size: clamp(2.6rem, 6vw, 4.3rem);
     line-height: 1;
+    text-wrap: balance;
     margin: 0.75rem 0 1rem;
+  }
+  .desc { margin: 0 0 1.75rem; }
+  .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 </style>

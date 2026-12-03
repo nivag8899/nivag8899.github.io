@@ -15,14 +15,18 @@ const og = await getImage({ src: heroPhoto.src, width: 1200, height: 630, fit: '
 const ogImage = new URL(og.src, Astro.site).href;
 const home = current === 'home' ? '' : '/';
 const nav = [
-  { href: `${home}#about`, label: 'About' },
-  { href: `${home}#experience`, label: 'Work' },
+  { href: `${home}#about`, label: 'About', section: 'about' },
+  { href: `${home}#experience`, label: 'Work', section: 'experience' },
   { href: '/projects', label: 'Projects', active: current === 'projects' },
   { href: '/photography', label: 'Photography', active: current === 'photography' },
 ];
 interface Command { label: string; hint: string; href?: string; action?: string }
 const commands: Command[] = [
+  ...(current !== 'home' ? [{ label: 'Go to Home', hint: 'jump', href: '/' }] : []),
   ...nav.map((n) => ({ label: `Go to ${n.label}`, hint: 'jump', href: n.href })),
+  { label: 'Go to Education', hint: 'jump', href: `${home}#education` },
+  { label: 'Projects: Interactive demos', hint: 'labs', href: '/projects#interactive' },
+  { label: 'Projects: Lab bench', hint: 'projects', href: '/projects#lab-bench' },
   ...albums.map((a) => ({ label: `Album: ${a.title}`, hint: 'photos', href: `/photography#${a.id}` })),
   { label: 'Copy email address', hint: 'action', action: 'copy-email' },
   { label: 'Open GitHub', hint: 'link', href: 'https://github.com/nivag8899' },
@@ -51,6 +55,7 @@ const year = new Date().getFullYear();
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <slot name="head" />
     <!-- Inline so the opt-in is present from the first style update; a linked sheet can lose the race. -->
     <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
   </head>
@@ -62,7 +67,11 @@ const year = new Date().getFullYear();
         <nav aria-label="Primary">
           <ul>
             {nav.map((item) => (
-              <li><a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a></li>
+              <li>
+                <a href={item.href} data-nav-sec={item.section} aria-current={item.active ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
             ))}
           </ul>
         </nav>
@@ -76,9 +85,18 @@ const year = new Date().getFullYear();
 
     <footer class="footer">
       <div class="container footer-inner">
-        <p class="mono">© {year} XI GAO</p>
-        <p class="muted">Photographs taken on an Olympus OM-D E-M1 Mark III.</p>
-        <button class="colophon-btn mono" type="button" data-colophon-open>Colophon</button>
+        <div class="footer-meta">
+          <p class="mono">© {year} XI GAO</p>
+          <p class="muted">Photographs taken on an Olympus OM-D E-M1 Mark III.</p>
+        </div>
+        <ul class="footer-links">
+          <li class="footer-email">
+            <a href="mailto:isgavin.gao@gmail.com">isgavin.gao@gmail.com</a>
+            <button class="copy-chip mono" type="button" data-copy-email aria-label="Copy email address">copy</button>
+          </li>
+          <li><a href="https://github.com/nivag8899">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><button class="colophon-btn mono" type="button" data-colophon-open>Colophon</button></li>
+        </ul>
       </div>
     </footer>
 
@@ -100,7 +118,7 @@ const year = new Date().getFullYear();
       <dl>
         <dt class="mono">Typography</dt><dd>Instrument Serif, Inter and JetBrains Mono, all self-hosted.</dd>
         <dt class="mono">Build</dt><dd>Astro 7, static output. No trackers and no third-party requests. Photos served as AVIF and WebP with metadata stripped.</dd>
-        <dt class="mono">Camera bag</dt><dd>Olympus OM-D E-M1 Mark III with the M.Zuiko 7-14, 12-40 and 40-150mm f/2.8 PRO lenses.</dd>
+        <dt class="mono">Camera bag</dt><dd>Olympus OM-D E-M1 Mark III with the M.Zuiko 7-14, 12-40 and 40-150mm f/2.8 PRO lenses, plus ongoing <a class="link-arrow" href="https://github.com/nivag8899/olympus-em1m3-research">firmware research <span class="arrow" aria-hidden="true">↗</span></a>.</dd>
         <dt class="mono">Source</dt><dd><a class="link-arrow" href="https://github.com/nivag8899/nivag8899.github.io">nivag8899/nivag8899.github.io <span class="arrow" aria-hidden="true">↗</span></a></dd>
       </dl>
       <form method="dialog"><button class="colophon-close mono">close</button></form>
@@ -115,21 +133,32 @@ const year = new Date().getFullYear();
       const empty = kbar.querySelector<HTMLElement>('[data-kbar-empty]')!;
       const toast = document.querySelector<HTMLElement>('[data-toast]')!;
       let sel = 0;
+      let toastTimer: number | undefined;
       const visible = () => items.filter((i) => !i.hidden);
       const paint = () => visible().forEach((i, n) => i.classList.toggle('sel', n === sel));
       const say = (msg: string) => {
         toast.textContent = msg;
         toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 1800);
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 1800);
       };
+      const copyEmail = () => {
+        navigator.clipboard?.writeText('isgavin.gao@gmail.com').then(
+          () => say('Email copied · isgavin.gao@gmail.com'),
+          () => say('isgavin.gao@gmail.com'),
+        );
+      };
+      document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', copyEmail);
+      });
+
       const open = () => { input.value = ''; items.forEach((i) => (i.hidden = false)); empty.hidden = true; sel = 0; paint(); kbar.showModal(); input.focus(); };
       const run = (el?: HTMLElement) => {
         if (!el) return;
         kbar.close();
         if (el.dataset.href) location.href = el.dataset.href;
-        else if (el.dataset.action === 'copy-email') {
-          navigator.clipboard?.writeText('isgavin.gao@gmail.com').then(() => say('Email copied'), () => say('isgavin.gao@gmail.com'));
-        } else if (el.dataset.action === 'blueprint') {
+        else if (el.dataset.action === 'copy-email') copyEmail();
+        else if (el.dataset.action === 'blueprint') {
           const on = document.documentElement.classList.toggle('blueprint');
           say(on ? 'Blueprint grid on' : 'Blueprint grid off');
         }
@@ -150,8 +179,8 @@ const year = new Date().getFullYear();
           if (e.key === 'Enter' || e.key.startsWith('Arrow')) e.preventDefault();
           return;
         }
-        if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % v.length; paint(); }
-        if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + v.length) % v.length; paint(); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % v.length; paint(); v[sel]?.scrollIntoView({ block: 'nearest' }); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + v.length) % v.length; paint(); v[sel]?.scrollIntoView({ block: 'nearest' }); }
         if (e.key === 'Enter') { e.preventDefault(); run(v[sel]); }
       });
       items.forEach((i) => i.addEventListener('click', () => run(i)));
@@ -160,6 +189,35 @@ const year = new Date().getFullYear();
       const colophon = document.querySelector<HTMLDialogElement>('[data-colophon]')!;
       document.querySelector('[data-colophon-open]')!.addEventListener('click', () => colophon.showModal());
       colophon.addEventListener('click', (e) => { if (e.target === colophon) colophon.close(); });
+
+      // Subtle scroll-spy on the home page so About / Work reflect scroll position.
+      const secLinks = new Map<string, HTMLAnchorElement>();
+      document.querySelectorAll<HTMLAnchorElement>('nav a[data-nav-sec]').forEach((a) => {
+        const id = a.dataset.navSec!;
+        if (document.getElementById(id)) secLinks.set(id, a);
+      });
+      if (secLinks.size && 'IntersectionObserver' in window) {
+        const active = new Set<string>();
+        const sync = () => {
+          let pick = '';
+          for (const id of ['experience', 'about']) if (active.has(id)) pick = id;
+          secLinks.forEach((a, id) => a.classList.toggle('in-view', id === pick));
+        };
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) active.add(e.target.id);
+              else active.delete(e.target.id);
+            }
+            sync();
+          },
+          { rootMargin: '-20% 0px -55% 0px' },
+        );
+        for (const id of secLinks.keys()) {
+          const el = document.getElementById(id);
+          if (el) io.observe(el);
+        }
+      }
     </script>
 
     <style>
@@ -173,7 +231,8 @@ const year = new Date().getFullYear();
         border-bottom: 1px solid var(--line);
       }
       .topbar-inner { display: flex; align-items: center; gap: 1rem; height: 3.5rem; }
-      .brand { font-family: var(--serif); font-size: 1.4rem; flex: none; }
+      .brand { font-family: var(--serif); font-size: 1.4rem; flex: none; transition: color 0.2s var(--ease); }
+      .brand:hover { color: var(--cyan); }
       nav { margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
       nav::-webkit-scrollbar { display: none; }
       nav ul { display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0; }
@@ -186,7 +245,7 @@ const year = new Date().getFullYear();
         border-bottom: 1px solid transparent;
         transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
       }
-      nav a:hover, nav a[aria-current='page'] { color: var(--ink); border-color: var(--cyan); }
+      nav a:hover, nav a[aria-current='page'], nav a.in-view { color: var(--ink); border-color: var(--cyan); }
       @media (max-width: 30rem) {
         nav a { padding: 0.35rem 0.38rem; font-size: 0.82rem; }
         .topbar-inner { gap: 0.6rem; }
@@ -204,9 +263,46 @@ const year = new Date().getFullYear();
       .kbar-btn:hover { color: var(--cyan); border-color: var(--cyan); }
 
       .footer { margin-top: 6rem; border-top: 1px solid var(--line); }
-      .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; padding: 2rem 1.25rem 2.5rem; font-size: 0.88rem; }
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem 2rem;
+        padding: 2rem 1.25rem 2.75rem;
+        font-size: 0.88rem;
+      }
+      @media (min-width: 48rem) {
+        .footer-inner { padding: 2.25rem 2rem 2.75rem; }
+      }
+      .footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 1.75rem; }
       .footer p { margin: 0; }
-      .colophon-btn { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; border-bottom: 1px solid var(--line-strong); }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem 1.35rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        color: var(--ink-soft);
+      }
+      .footer-links a {
+        border-bottom: 1px solid var(--line-strong);
+        padding-bottom: 1px;
+        transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+      }
+      .footer-links a:hover { color: var(--cyan); border-color: var(--cyan); }
+      .footer-email { display: inline-flex; align-items: center; gap: 0.45rem; }
+      .colophon-btn {
+        background: none;
+        border: 0;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0 0 1px;
+        border-bottom: 1px solid var(--line-strong);
+        transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+      }
       .colophon-btn:hover { color: var(--cyan); border-color: var(--cyan); }
 
       dialog.kbar, dialog.colophon {
@@ -231,9 +327,11 @@ const year = new Date().getFullYear();
       dialog.colophon { padding: 1.5rem 1.6rem 1.25rem; }
       .colophon h2 { font-family: var(--serif); font-weight: 400; font-size: 2rem; margin: 0 0 1rem; }
       .colophon dl { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem 1rem; margin: 0; }
+      @media (max-width: 30rem) { .colophon dl { grid-template-columns: 1fr; gap: 0.25rem; } .colophon dd { margin-bottom: 0.5rem; } }
       .colophon dt { color: var(--cyan); padding-top: 0.2rem; }
       .colophon dd { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
       .colophon-close { margin-top: 1.25rem; background: none; border: 1px solid var(--line-strong); color: var(--ink-soft); padding: 0.35rem 0.7rem; border-radius: 2px; cursor: pointer; }
+      .colophon-close:hover { color: var(--cyan); border-color: var(--cyan); }
 
       .toast {
         position: fixed;
@@ -248,6 +346,10 @@ const year = new Date().getFullYear();
         color: var(--ink);
         padding: 0.55rem 0.9rem;
         border-radius: 2px;
+        white-space: nowrap;
+        max-width: calc(100vw - 2rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
         transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
       }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }

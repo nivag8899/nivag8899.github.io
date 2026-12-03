@@ -19,8 +19,29 @@
     "featured": true
   },
   {
-    "id": "cs186-db",
+    "id": "olympus-em1m3",
     "order": 2,
+    "name": "Olympus E-M1 III Firmware Research",
+    "art": "firmware",
+    "subtitle": "Python · Binary analysis · uITRON · ARM Linux · Cortex-M",
+    "highlight": "6 firmware sections verified · 516 ARM payload chunks unpacked · LUT tables traced to main controller",
+    "context": "Side project",
+    "description": [
+      "Reverse-engineering the v1.6 firmware of my Olympus OM-D E-M1 Mark III camera toward loading custom in-camera 3D LUTs from an SD card.",
+      "Python parsers descramble and checksum-verify all six container sections, unpack 516 sub-chunks from the ARM Cortex-A9 Linux payload and map the multi-CPU image pipeline."
+    ],
+    "tech": [
+      "Python",
+      "Firmware",
+      "ARM",
+      "uITRON"
+    ],
+    "repo": "https://github.com/nivag8899/olympus-em1m3-research",
+    "featured": true
+  },
+  {
+    "id": "cs186-db",
+    "order": 3,
     "name": "Single-Node Relational Database Engine",
     "art": "btree",
     "subtitle": "Java · B+ trees · joins · locking · recovery",
@@ -39,7 +60,7 @@
   },
   {
     "id": "hardware-cpu",
-    "order": 3,
+    "order": 4,
     "name": "CPU with Interrupts and Branch Prediction",
     "art": "cpu",
     "subtitle": "Logisim · RISC-V subset",
@@ -57,7 +78,7 @@
   },
   {
     "id": "embedded-gomoku",
-    "order": 4,
+    "order": 5,
     "name": "Networked Gomoku Game",
     "art": "gomoku",
     "subtitle": "C · Linux framebuffer · multi-touch · Bluetooth",
@@ -76,7 +97,7 @@
   },
   {
     "id": "interface-labs",
-    "order": 5,
+    "order": 6,
     "name": "RISC-V FPGA Peripheral Labs",
     "art": "fpga",
     "subtitle": "C · RVfpga · PlatformIO",
@@ -96,7 +117,7 @@
   },
   {
     "id": "opengl-solar-system",
-    "order": 6,
+    "order": 7,
     "name": "OpenGL Solar System",
     "art": "orbits",
     "subtitle": "C · OpenGL",
@@ -114,7 +135,7 @@
   },
   {
     "id": "cv-neural-networks",
-    "order": 7,
+    "order": 8,
     "name": "Neural Networks for Image Classification",
     "art": "neural",
     "subtitle": "Python · TensorFlow",

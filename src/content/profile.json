@@ -1,14 +1,14 @@
 {
   "main": {
     "name": "Xi Gao",
-    "tagline": "Software engineer at Xiaomi Automobile, building AI agent systems and backend infrastructure. Drawn to ML systems.",
+    "tagline": "Software engineer at Xiaomi Automobile, building AI agent systems and backend infrastructure. Interested in ML systems and AI infrastructure.",
     "location": "Beijing, China",
     "email": "isgavin.gao@gmail.com",
     "github": "https://github.com/nivag8899",
     "about": [
       "I like the parts of a system that keep it reliable and fast under real constraints, from architecture and data consistency down to model inference.",
       "I studied computer science at Huazhong University of Science and Technology and spent a semester at UC Berkeley as a visiting student. Building a CPU, a database engine and small neural networks in class is where that interest started.",
-      "Away from the keyboard I photograph cities at blue hour, usually from a rooftop."
+      "Away from the keyboard I photograph cities, coastlines and mountain valleys, mostly at blue hour, and occasionally reverse-engineer my Olympus camera's firmware."
     ]
   }
 }

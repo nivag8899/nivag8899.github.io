@@ -29,6 +29,7 @@ const experience = defineCollection({
     start: z.string(),
     end: z.string(),
     summary: z.array(z.string()).min(1).max(2),
+    tech: z.array(z.string()).default([]),
   }),
 });
 
@@ -61,7 +62,7 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     // Also listed on the résumé; drives the "hit rate" line on /projects.
     onResume: z.boolean().default(false),
-    art: z.enum(['btree', 'portal', 'cpu', 'gomoku', 'fpga', 'orbits', 'neural']),
+    art: z.enum(['btree', 'portal', 'firmware', 'cpu', 'gomoku', 'fpga', 'orbits', 'neural']),
     subtitle: z.string().optional(),
     highlight: z.string().optional(),
     context: z.string().optional(),

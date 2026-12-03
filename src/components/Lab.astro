@@ -2,7 +2,7 @@
 // Hands-on mini-labs for the flagship projects. Plain DOM + a small same-origin
 // script. Without JS the static diagram stays readable and the controls stay hidden.
 interface Props {
-  kind: 'btree' | 'portal' | 'cpu';
+  kind: 'btree' | 'portal' | 'firmware' | 'cpu';
 }
 const { kind } = Astro.props;
 
@@ -15,12 +15,37 @@ const upper = [0, 1, 2].map((i) => ({ id: `r-i${i}`, d: `M60 0 L${20 + i * 40} 1
 const lower = [0, 1, 2].flatMap((i) => [0, 1].map((j) => ({ id: `i${i}-l${i * 2 + j}`, d: `M${20 + i * 40} 0 L${10 + (i * 2 + j) * 20} 10` })));
 // The CPU demo starts mid-run: four instructions in flight at cycle 4.
 const pipeStart = ['beq', 'add', 'lw', 'addi', null];
+// Six sections of the Olympus E-M1 Mark III v1.6 firmware container.
+const fwSections = [
+  { id: 's0', code: 'S0', name: 'uITRON main', meta: '@0x40800000' },
+  { id: 's1', code: 'S1', name: 'Data & L10n', meta: '70 records' },
+  { id: 's2', code: 'S2', name: 'Cortex-A9', meta: 'DC13 Linux' },
+  { id: 's3', code: 'S3', name: 'luke dual', meta: 'mscmd / drv' },
+  { id: 's4', code: 'S4', name: 'JPEG params', meta: 'curve / mat' },
+  { id: 's5', code: 'S5', name: 'Cortex-M', meta: 'SCPU @0x0800' },
+];
+const barTitle =
+  kind === 'btree'
+    ? 'lab://bplus-tree'
+    : kind === 'portal'
+      ? 'lab://portage'
+      : kind === 'firmware'
+        ? 'lab://em1m3-firmware'
+        : 'lab://rv32-pipeline';
+const idleStatus =
+  kind === 'btree'
+    ? 'Pick a query.'
+    : kind === 'portal'
+      ? 'Pick a direction to convert the demo session.'
+      : kind === 'firmware'
+        ? 'Inspect the v1.6 firmware container.'
+        : 'Step the pipeline, or inject a hazard.';
 ---
 
 <div class:list={['lab', `lab-${kind}`]} data-lab={kind}>
   <div class="lab-bar mono">
     <span class="lab-dot"></span>
-    <span>{kind === 'btree' ? 'lab://bplus-tree' : kind === 'portal' ? 'lab://portage' : 'lab://rv32-pipeline'}</span>
+    <span>{barTitle}</span>
     <span class="lab-sim"><span class="lab-sim-long">interactive · </span>simulated</span>
   </div>
 
@@ -49,20 +74,53 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   )}
 
   {kind === 'portal' && (
-    <div class="stage portal">
-      <div class="pane" data-pane="left">
-        <p class="pane-title mono" data-title="left">codex</p>
-        <ol class="msgs" data-msgs="left">
-          <li class="m user">fix the failing auth test</li>
-          <li class="m tool">tool · run pytest -k auth</li>
-          <li class="m tool">tool · read src/auth.py</li>
-          <li class="m asst">plan: patch token expiry check</li>
-        </ol>
+    <div class="stage">
+      <div class="portal">
+        <div class="pane" data-pane="left">
+          <p class="pane-title mono" data-title="left">codex</p>
+          <ol class="msgs" data-msgs="left">
+            <li class="m user">fix the failing auth test</li>
+            <li class="m tool">tool · run pytest -k auth</li>
+            <li class="m tool">tool · read src/auth.py</li>
+            <li class="m asst">plan: patch token expiry check</li>
+          </ol>
+        </div>
+        <div class="bridge" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="pane" data-pane="right">
+          <p class="pane-title mono" data-title="right">opencode</p>
+          <ol class="msgs" data-msgs="right"></ol>
+        </div>
       </div>
-      <div class="bridge" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="pane" data-pane="right">
-        <p class="pane-title mono" data-title="right">opencode</p>
-        <ol class="msgs" data-msgs="right"></ol>
+      <div class="stats mono">
+        <div><span class="k">messages</span><b data-out="msgs">4</b></div>
+        <div><span class="k">tool calls</span><b data-out="tools">2/2</b></div>
+        <div><span class="k">fidelity</span><b data-out="fidelity">—</b></div>
+      </div>
+    </div>
+  )}
+
+  {kind === 'firmware' && (
+    <div class="stage">
+      <div class="fw-head mono">
+        <span>OLY_E_139_1600.BIN</span>
+        <span class="fw-magic" data-fw-magic>scrambled · flags 0x0100</span>
+      </div>
+      <div class="fw-grid">
+        {fwSections.map((s) => (
+          <div class="fw-sec" data-sec={s.id}>
+            <div class="fw-top mono">
+              <span class="fw-code">{s.code}</span>
+              <span class="fw-state" data-sec-state={s.id}>0xFF</span>
+            </div>
+            <span class="fw-name">{s.name}</span>
+            <span class="fw-meta mono" data-sec-meta={s.id}>{s.meta}</span>
+          </div>
+        ))}
+      </div>
+      <div class="stats mono">
+        <div><span class="k">sections</span><b data-out="sections">0/6</b><span class="u">pass</span></div>
+        <div><span class="k">arm payload</span><b data-out="chunks">—</b><span class="u">chunks</span></div>
+        <div><span class="k">lut target</span><b data-out="lut">—</b></div>
       </div>
     </div>
   )}
@@ -99,6 +157,13 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
         <button type="button" data-act="to-left">opencode → codex</button>
       </>
     )}
+    {kind === 'firmware' && (
+      <>
+        <button type="button" data-act="descramble">descramble & verify</button>
+        <button type="button" data-act="unpack-arm">unpack S2 (ARM)</button>
+        <button type="button" data-act="trace-lut">trace LUT tables</button>
+      </>
+    )}
     {kind === 'cpu' && (
       <>
         <button type="button" data-act="step">step</button>
@@ -108,9 +173,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
       </>
     )}
   </div>
-  <p class="status mono" data-status aria-live="polite">
-    {kind === 'btree' ? 'Pick a query.' : kind === 'portal' ? 'Pick a direction to convert the demo session.' : 'Step the pipeline, or inject a hazard.'}
-  </p>
+  <p class="status mono" data-status aria-live="polite">{idleStatus}</p>
 </div>
 
 <script>
@@ -127,9 +190,10 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
     };
     controls.hidden = false;
     let busy = false;
-    const guard = (fn: () => Promise<void>) => async () => {
+    const guard = (btn: HTMLButtonElement, fn: () => Promise<void>) => async () => {
       if (busy) return;
       busy = true;
+      controls.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
       lab.classList.add('busy');
       try { await fn(); } finally { busy = false; lab.classList.remove('busy'); }
     };
@@ -152,7 +216,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
         }
       };
       for (const b of lab.querySelectorAll<HTMLButtonElement>('[data-act]')) {
-        b.addEventListener('click', guard(async () => {
+        b.addEventListener('click', guard(b, async () => {
           clear();
           const [op, a, z] = b.dataset.act!.split(':');
           const all = [...lab.querySelectorAll<HTMLElement>('[data-key]')];
@@ -197,6 +261,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
       const tr = lab.querySelector<HTMLElement>('[data-title="right"]')!;
       const convert = async (from: HTMLElement, to: HTMLElement, src: string, dst: string) => {
         to.innerHTML = '';
+        out('fidelity', '…');
         lab.classList.add('flowing');
         status.textContent = `converting ${src} session → ${dst} …`;
         const items = [...from.children] as HTMLElement[];
@@ -211,17 +276,77 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
           await wait(T(160));
         }
         lab.classList.remove('flowing');
+        out('msgs', `${items.length}/${items.length}`);
+        out('fidelity', '1.00');
         status.textContent = `${items.length}/${items.length} messages carried over · fidelity 1.0 · resume in ${dst}`;
       };
-      lab.querySelector('[data-act="to-right"]')!.addEventListener('click', guard(async () => {
+      const btnRight = lab.querySelector<HTMLButtonElement>('[data-act="to-right"]')!;
+      const btnLeft = lab.querySelector<HTMLButtonElement>('[data-act="to-left"]')!;
+      btnRight.addEventListener('click', guard(btnRight, async () => {
         tl.textContent = 'codex'; tr.textContent = 'opencode';
         if (!left.children.length) [left.innerHTML, right.innerHTML] = [right.innerHTML, ''];
         await convert(left, right, 'Codex', 'OpenCode');
       }));
-      lab.querySelector('[data-act="to-left"]')!.addEventListener('click', guard(async () => {
+      btnLeft.addEventListener('click', guard(btnLeft, async () => {
         if (!right.children.length) [right.innerHTML, left.innerHTML] = [left.innerHTML, ''];
         tl.textContent = 'codex'; tr.textContent = 'opencode';
         await convert(right, left, 'OpenCode', 'Codex');
+      }));
+    }
+
+    if (lab.dataset.lab === 'firmware') {
+      const ids = ['s0', 's1', 's2', 's3', 's4', 's5'];
+      const magic = lab.querySelector<HTMLElement>('[data-fw-magic]')!;
+      const sec = (id: string) => lab.querySelector<HTMLElement>(`[data-sec="${id}"]`)!;
+      const st = (id: string) => lab.querySelector<HTMLElement>(`[data-sec-state="${id}"]`)!;
+      const meta = (id: string) => lab.querySelector<HTMLElement>(`[data-sec-meta="${id}"]`)!;
+      let descrambled = false;
+      const clearFocus = () => {
+        for (const id of ids) sec(id).classList.remove('inspect', 'target', 'source');
+      };
+      const ensureDescrambled = async (animate: boolean) => {
+        if (descrambled && !animate) return;
+        for (const [n, id] of ids.entries()) {
+          if (animate && n > 0) await wait(T(130));
+          sec(id).classList.add('verified');
+          st(id).textContent = 'PASS';
+          out('sections', `${n + 1}/6`);
+        }
+        magic.textContent = 'OE · model 0x1390 · checksum OK';
+        magic.classList.add('ok');
+        descrambled = true;
+      };
+      const bDesc = lab.querySelector<HTMLButtonElement>('[data-act="descramble"]')!;
+      const bArm = lab.querySelector<HTMLButtonElement>('[data-act="unpack-arm"]')!;
+      const bLut = lab.querySelector<HTMLButtonElement>('[data-act="trace-lut"]')!;
+
+      bDesc.addEventListener('click', guard(bDesc, async () => {
+        clearFocus();
+        status.textContent = 'descrambling 6 sections (lane permute + XOR 0xFF)…';
+        await ensureDescrambled(true);
+        status.textContent = '6/6 sections descrambled · negated-sum checksums PASS';
+      }));
+      bArm.addEventListener('click', guard(bArm, async () => {
+        await ensureDescrambled(false);
+        clearFocus();
+        status.textContent = 'splitting S2 DC13 payload sub-tables…';
+        sec('s2').classList.add('inspect');
+        await wait(T(360));
+        meta('s2').textContent = '516 chunks · no ISP';
+        st('s2').textContent = 'RULED OUT';
+        out('chunks', '516');
+        status.textContent = '516 ARM sub-chunks unpacked (Linux 4.4 + DTB + rootfs) · no ISP on Linux side';
+      }));
+      bLut.addEventListener('click', guard(bLut, async () => {
+        await ensureDescrambled(false);
+        clearFocus();
+        status.textContent = 'tracing curve & 3×3 matrix references across sections…';
+        sec('s4').classList.add('source');
+        await wait(T(340));
+        sec('s0').classList.add('target');
+        st('s0').textContent = 'LUT HOOK';
+        out('lut', 'S0 uITRON');
+        status.textContent = 'rec00 ruled out; Picture Mode curve & matrix tables traced to S0 main CPU';
       }));
     }
 
@@ -248,14 +373,18 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
         pipe = [prog[pc % prog.length], ...pipe.slice(0, 4)];
         pc++; cycle++;
       };
-      lab.querySelector('[data-act="step"]')!.addEventListener('click', guard(async () => {
+      const bStep = lab.querySelector<HTMLButtonElement>('[data-act="step"]')!;
+      const bRun = lab.querySelector<HTMLButtonElement>('[data-act="run"]')!;
+      const bMis = lab.querySelector<HTMLButtonElement>('[data-act="mispredict"]')!;
+      const bIrq = lab.querySelector<HTMLButtonElement>('[data-act="irq"]')!;
+      bStep.addEventListener('click', guard(bStep, async () => {
         step(); render(); status.textContent = `cycle ${cycle}: fetched ${pipe[0]}`;
       }));
-      lab.querySelector('[data-act="run"]')!.addEventListener('click', guard(async () => {
+      bRun.addEventListener('click', guard(bRun, async () => {
         for (let i = 0; i < 8; i++) { step(); render(); await wait(T(260)); }
         status.textContent = `ran 8 cycles · ${retired} instructions retired`;
       }));
-      lab.querySelector('[data-act="mispredict"]')!.addEventListener('click', guard(async () => {
+      bMis.addEventListener('click', guard(bMis, async () => {
         while (!pipe[2]) { step(); render(); await wait(T(200)); }
         pipe[2] = 'beq ✗';
         render({ EX: 'bad' });
@@ -267,7 +396,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
         pc += 3; step(); render();
         status.textContent = 'two bubbles inserted; fetch restarts at the branch target';
       }));
-      lab.querySelector('[data-act="irq"]')!.addEventListener('click', guard(async () => {
+      bIrq.addEventListener('click', guard(bIrq, async () => {
         status.textContent = 'interrupt raised: saving pc, jumping to the handler';
         pipe = pipe.map((x, i) => (i < 2 && x ? 'nop' : x));
         render({ IF: 'flush', ID: 'flush' });
@@ -305,7 +434,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   .lab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
   .lab-sim { margin-left: auto; color: var(--amber); }
   .stage { min-height: 11rem; overflow-x: auto; }
-  .lab-cpu .stage { min-height: 0; }
+  .lab-cpu .stage, .lab-firmware .stage { min-height: 0; }
   .lab { min-width: 0; max-width: 100%; }
 
   /* B+ tree */
@@ -356,13 +485,13 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   .bn.scan { border-color: rgba(240, 179, 106, 0.6); }
   .bn span.hit { background: var(--amber); color: #1a1206; font-weight: 700; }
 
-  .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1rem; color: var(--muted); }
-  .stats b { color: var(--ink); font-weight: 600; margin: 0 0.3rem 0 0.5rem; font-size: 0.95rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 0.9rem; color: var(--muted); }
+  .stats b { color: var(--ink); font-weight: 600; margin: 0 0.3rem 0 0.45rem; font-size: 0.92rem; }
   .stats .u { color: var(--muted); }
 
   /* Portage */
   .portal { display: grid; grid-template-columns: 1fr 2.2rem 1fr; gap: 0.5rem; align-items: stretch; }
-  .pane { border: 1px solid var(--line-strong); border-radius: 2px; background: #0f1622; padding: 0.55rem; min-height: 11rem; }
+  .pane { border: 1px solid var(--line-strong); border-radius: 2px; background: #0f1622; padding: 0.55rem; min-height: 10.5rem; }
   .pane-title { margin: 0 0 0.5rem; color: var(--cyan); }
   .msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
   /* Idle hint in the empty target pane; hidden while a conversion runs. */
@@ -386,6 +515,50 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   .flowing .bridge span { background: var(--cyan); animation: hop 0.9s infinite; }
   .flowing .bridge span:nth-child(2) { animation-delay: 0.15s; }
   .flowing .bridge span:nth-child(3) { animation-delay: 0.3s; }
+
+  /* Olympus E-M1 III Firmware */
+  .fw-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: #0d131d;
+    color: var(--ink);
+    font-size: 0.7rem;
+  }
+  .fw-magic { color: var(--muted); transition: color 0.25s; }
+  .fw-magic.ok { color: var(--cyan); }
+  .fw-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .fw-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.48rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: #0f1622;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+  .fw-top { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; font-size: 0.66rem; }
+  .fw-code { color: var(--cyan); font-weight: 600; }
+  .fw-state { color: var(--muted); font-size: 0.62rem; }
+  .fw-name { font-size: 0.82rem; font-weight: 500; color: var(--ink); line-height: 1.25; }
+  .fw-meta { font-size: 0.64rem; color: var(--muted); }
+  .fw-sec.verified { border-color: rgba(124, 198, 214, 0.42); }
+  .fw-sec.verified .fw-state { color: var(--cyan); }
+  .fw-sec.inspect { border-color: rgba(240, 179, 106, 0.55); background: rgba(240, 179, 106, 0.06); }
+  .fw-sec.inspect .fw-state { color: var(--amber); }
+  .fw-sec.source { border-color: var(--cyan); background: rgba(124, 198, 214, 0.09); }
+  .fw-sec.target { border-color: var(--amber); background: rgba(240, 179, 106, 0.11); box-shadow: 0 0 14px rgba(240, 179, 106, 0.18); }
+  .fw-sec.target .fw-state { color: var(--amber); font-weight: 600; }
 
   /* CPU */
   .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
@@ -411,7 +584,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s, transform 0.1s;
   }
-  .controls button:hover { background: rgba(124, 198, 214, 0.14); border-color: var(--cyan); }
+  .controls button:hover, .controls button.active { background: rgba(124, 198, 214, 0.16); border-color: var(--cyan); }
   .controls button:active { transform: translateY(1px); }
   .busy .controls button { opacity: 0.55; cursor: progress; }
   .status { margin: 0.75rem 0 0; color: var(--ink-soft); min-height: 1.3em; }
@@ -423,6 +596,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
     .tree { --half: 0.22rem; }
     .leaf span { padding: 0.28rem 0.16rem; }
     .portal { grid-template-columns: 1fr 1.2rem 1fr; }
+    .fw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ps-slot { font-size: 0.68rem; }
     .lab-sim-long { display: none; }
   }

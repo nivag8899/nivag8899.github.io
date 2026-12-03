@@ -8,8 +8,19 @@
     "start": "07/2025",
     "end": "Present",
     "summary": [
-      "Design and build multi-agent systems and backend services for in-vehicle AI assistants, from agent runtime and natural-language task scheduling to cross-device memory.",
-      "Also work on generative recommendation and on making language-model inference fast enough for real-time use."
+      "Design and build multi-agent runtimes, natural-language task scheduling and asynchronous long-term memory consolidation for in-vehicle AI assistants, along with internal developer agents.",
+      "Develop generative recommendation with constrained decoding and shared-prefix KV-cache reuse, low-latency semantic trip search and high-throughput backend pipelines."
+    ],
+    "tech": [
+      "Python",
+      "PyTorch",
+      "Java",
+      "FastAPI",
+      "Spring Boot",
+      "Elasticsearch",
+      "RocketMQ",
+      "Redis",
+      "MQTT"
     ],
     "logo": "/logos/xiaomi.svg",
     "url": "https://www.xiaomiauto.com/global"
@@ -23,7 +34,14 @@
     "start": "06/2024",
     "end": "08/2024",
     "summary": [
-      "Built backend services for an automated insurance-testing platform and an asynchronous order-failure diagnosis system in Java, Spring Boot and RocketMQ."
+      "Built backend services for an automated auto-insurance testing framework and an asynchronous failed-order diagnosis pipeline in Java, Spring Boot, Dubbo and RocketMQ."
+    ],
+    "tech": [
+      "Java",
+      "Spring Boot",
+      "Dubbo",
+      "MySQL",
+      "RocketMQ"
     ],
     "logo": "/logos/xiaomi.svg",
     "url": "https://www.mi.com/global/about/"
