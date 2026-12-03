@@ -7,22 +7,27 @@ import Project from '../components/Project.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const flagship = projects.filter((p) => p.data.featured);
 const more = projects.filter((p) => !p.data.featured);
+const hits = projects.filter((p) => p.data.onResume).length;
 ---
 
 <BaseLayout
   title="Projects — Xi Gao"
-  description="Projects by Xi Gao: three systems with small interactive demos, plus four course projects from HUST."
+  description="Coursework and one side project by Xi Gao, most of which never made his résumé. Three have small interactive demos."
   current="projects"
 >
   <section class="intro">
     <div class="container">
-      <p class="eyebrow">Projects · {flagship.length} interactive · {more.length} from the lab bench</p>
-      <h1>Systems you can <em>poke at</em>.</h1>
-      <p class="lede">Three projects, each with a small hands-on demo beside it, then four course projects from HUST.</p>
+      <p class="eyebrow">Projects · résumé hit rate {hits}/{projects.length}</p>
+      <h1>The résumé's <em>cache misses</em>.</h1>
+      <p class="lede">
+        Coursework from HUST and UC Berkeley, plus one side project. Only the database engine made it onto my résumé; my
+        day job lives under <a href="/#experience">Experience</a>. Three of them come with a small demo you can click. No
+        production traffic was harmed.
+      </p>
     </div>
   </section>
 
-  <Section title="Featured" id="featured" index="§01">
+  <Section title="Interactive" id="interactive" index="§01">
     <div class="flagship">
       {flagship.map(({ data }, i) => (
         <Project index={i} featured={true} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
@@ -54,6 +59,8 @@ const more = projects.filter((p) => !p.data.featured);
   }
   h1 em { color: var(--cyan); }
   .lede { max-width: 44rem; color: var(--ink-soft); font-size: 1.08rem; margin: 0; }
+  .lede a { color: var(--ink); border-bottom: 1px solid var(--line-strong); transition: color 0.2s var(--ease), border-color 0.2s var(--ease); }
+  .lede a:hover { color: var(--cyan); border-color: var(--cyan); }
   .more { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   @media (min-width: 48rem) { .more { grid-template-columns: 1fr 1fr; } }
 </style>

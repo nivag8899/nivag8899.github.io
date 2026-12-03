@@ -57,6 +57,8 @@ const projects = defineCollection({
     order: z.number().int(),
     name: z.string(),
     featured: z.boolean().default(false),
+    // Also listed on the résumé; drives the "hit rate" line on /projects.
+    onResume: z.boolean().default(false),
     art: z.enum(['btree', 'portal', 'cpu', 'gomoku', 'fpga', 'orbits', 'neural']),
     subtitle: z.string().optional(),
     highlight: z.string().optional(),

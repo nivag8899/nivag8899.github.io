@@ -52,7 +52,7 @@ const num = String(index + 1).padStart(2, '0');
       <ProjectArt art={art} label={`Illustration for ${name}`} />
       <p class="kicker mono">
         <span class="num">P.{num}</span>
-        {context && <span>{context.replace(' · Huazhong University of Science and Technology', ' · HUST')}</span>}
+        {context && <span>{context}</span>}
       </p>
       <h3 class="name small">{name}</h3>
       {description.map((line) => <p class="desc">{line}</p>)}
