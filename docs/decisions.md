@@ -45,11 +45,11 @@ A local denylist of literal strings adds checks for private details. Its path co
 
 Fonts (Inter, Instrument Serif) are self-hosted through Fontsource packages and bundled at build time. There is no analytics. The site loads no external scripts, styles, fonts or images. A test fails if the build output loads a resource from another origin. Ordinary links to other sites are allowed.
 
-Client-side JavaScript is small, same-origin and optional: the photo lightbox and contact-sheet toggle, three interactive project demos (B+ tree lookups, Portage session transfer, a 5-stage pipeline), a ⌘K command menu, and a live Beijing clock in the hero. Without JavaScript the page still reads fully: photos are plain links, and the demo controls stay hidden.
+Client-side JavaScript is small, same-origin and optional: the photo lightbox and contact-sheet toggle, four interactive project demos (Portage session transfer, Olympus E-M1 III firmware container analysis, B+ tree lookups, a 5-stage pipeline), filmstrip step controls, one-click email copy, a ⌘K command menu, and a live Beijing clock in the hero. Without JavaScript the page still reads fully: photos are plain links, and the demo controls stay hidden.
 
 ## D7. Design
 
-English only. The look comes from the photographs: a midnight-blue base, ice-cyan for interaction and a little sodium-amber for highlights. Headings use a serif display face, text a sans-serif, and dates, numbers and labels a monospace face. Structure is drawn with hairlines rather than heavy cards. The hero is framed like a camera viewfinder. Projects live on their own `/projects` page so the home page stays short (about, work, education, photographs); there, three flagship projects get hands-on demos and four course projects sit in a compact grid. The photo gallery uses justified rows so nothing is cropped or left with gaps. Motion is short and is disabled under `prefers-reduced-motion`.
+English only. The look comes from the photographs: a midnight-blue base, ice-cyan for interaction and a little sodium-amber for highlights. Headings use a serif display face, text a sans-serif, and dates, numbers and labels a monospace face. Structure is drawn with hairlines rather than heavy cards. The hero is framed like a camera viewfinder. Projects live on their own `/projects` page so the home page stays short (about, work, education, photographs); there, four flagship projects get hands-on demos and four course projects sit in a compact grid. The photo gallery uses justified rows so nothing is cropped or left with gaps. Motion is short and is disabled under `prefers-reduced-motion`.
 
 ## D8. Commit identity
 

@@ -22,6 +22,7 @@ async function loadAll(page: import('@playwright/test').Page) {
       await new Promise((r) => setTimeout(r, 80));
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
   });
   await page.waitForLoadState('networkidle');
 }
@@ -79,6 +80,15 @@ test('labs respond to clicks', async ({ page }) => {
   await pt.getByRole('button', { name: 'codex → opencode' }).click();
   await expect(pt.locator('[data-status]')).toContainText('4/4 messages carried over', { timeout: 6000 });
   await expect(pt.locator('[data-msgs="right"] li')).toHaveCount(4);
+  await expect(pt.locator('[data-out="fidelity"]')).toHaveText('1.00');
+
+  const fw = page.locator('[data-lab="firmware"]');
+  await fw.getByRole('button', { name: 'descramble & verify' }).click();
+  await expect(fw.locator('[data-out="sections"]')).toHaveText('6/6', { timeout: 6000 });
+  await fw.getByRole('button', { name: 'unpack S2 (ARM)' }).click();
+  await expect(fw.locator('[data-out="chunks"]')).toHaveText('516', { timeout: 6000 });
+  await fw.getByRole('button', { name: 'trace LUT tables' }).click();
+  await expect(fw.locator('[data-out="lut"]')).toHaveText('S0 uITRON', { timeout: 6000 });
 
   const cpu = page.locator('[data-lab="cpu"]');
   await expect(cpu.locator('[data-out="cycle"]')).toHaveText('4');
@@ -118,11 +128,28 @@ test('command palette handles no matches and navigates to /projects', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('projects screenshot (desktop 1280px)', async ({ page }) => {
+test('projects screenshots (desktop 1280px & mobile 390px)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/projects', { waitUntil: 'networkidle' });
   await page.addStyleTag({ content: '.reveal{animation:none!important;opacity:1!important;transform:none!important}' });
   await page.screenshot({ path: path.join(SHOTS, 'projects-desktop-1280.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects', { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: '.reveal{animation:none!important;opacity:1!important;transform:none!important}' });
+  await page.screenshot({ path: path.join(SHOTS, 'projects-mobile-390.png'), fullPage: true });
+});
+
+test('home filmstrip step buttons advance frames and copy button shows toast', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('.hero [data-copy-email]').click();
+  await expect(page.locator('[data-toast]')).toBeVisible();
+  const nextBtn = page.locator('[data-strip-next]');
+  await nextBtn.scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-strip-pos]')).toHaveText('01 / 10');
+  await nextBtn.click();
+  await expect(page.locator('[data-strip-pos]')).toHaveText('02 / 10', { timeout: 4000 });
 });
 
 test('photography contact sheet toggles', async ({ page }) => {

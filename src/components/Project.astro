@@ -6,7 +6,7 @@ interface Props {
   index: number;
   featured: boolean;
   name: string;
-  art: 'btree' | 'portal' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
+  art: 'btree' | 'portal' | 'firmware' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
   subtitle?: string;
   highlight?: string;
   context?: string;
@@ -18,7 +18,7 @@ interface Props {
 }
 const { index, featured, name, art, subtitle, highlight, context, dates, description, tech, repo, codeNote } = Astro.props;
 const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
-const labKind = art === 'btree' || art === 'portal' || art === 'cpu' ? art : null;
+const labKind = art === 'btree' || art === 'portal' || art === 'firmware' || art === 'cpu' ? art : null;
 const num = String(index + 1).padStart(2, '0');
 ---
 
@@ -58,6 +58,7 @@ const num = String(index + 1).padStart(2, '0');
       </p>
       <h3 class="name small">{name}</h3>
       {description.map((line) => <p class="desc">{line}</p>)}
+      {highlight && <p class="highlight compact-hi">{highlight}</p>}
       <div class="foot">
         {tech.length > 0 && <ul class="tags">{tech.map((t) => <li>{t}</li>)}</ul>}
         {repo && (
@@ -131,22 +132,23 @@ const num = String(index + 1).padStart(2, '0');
     gap: 0.9rem 1.5rem;
     margin-top: 1.4rem;
   }
-  .foot .link-arrow { font-size: 0.9rem; }
+  .foot .link-arrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.02em; }
   .code-note { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; }
 
   .compact {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.9rem;
+    padding: 1.05rem;
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--bg-raise);
-    transition: border-color 0.3s var(--ease);
+    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
   }
   .compact:hover { border-color: var(--line-strong); }
   .compact :global(.art) { margin-bottom: 0.6rem; }
   .compact .kicker { margin: 0.2rem 0 0; }
   .compact .desc { font-size: 0.93rem; margin: 0.2rem 0 0; }
+  .compact-hi { margin: 0.55rem 0 0; font-size: 0.86rem; color: var(--ink); }
   .compact .foot { margin-top: auto; padding-top: 0.9rem; }
 </style>

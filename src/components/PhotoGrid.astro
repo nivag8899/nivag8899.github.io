@@ -8,15 +8,16 @@ interface Props {
   start?: number;
   /** Show the first photo as a wide lead frame. */
   lead?: boolean;
+  /** Album name shown in the lightbox caption bar. */
+  albumTitle?: string;
 }
-const { photos, start = 0, lead = true } = Astro.props;
+const { photos, start = 0, lead = true, albumTitle } = Astro.props;
 
 const ordered = lead ? leadFirst(photos) : photos;
 
 const items = await Promise.all(
   ordered.map(async (p) => ({
     photo: p,
-    portrait: p.src.height > p.src.width,
     full: await getImage({ src: p.src, width: Math.min(2400, p.src.width), format: 'webp', quality: 82 }),
   })),
 );
@@ -25,12 +26,12 @@ const items = await Promise.all(
 
 <ul class="curated" data-lightbox>
   {
-    items.map(({ photo, portrait, full }, i) => {
+    items.map(({ photo, full }, i) => {
       const isLead = lead && i === 0;
       const frame = `${String(start + i + 1).padStart(2, '0')}A`;
       return (
         <li id={photo.id} class:list={['tile', 'reveal', { lead: isLead }]} style={`--ar:${(photo.src.width / photo.src.height).toFixed(4)}${isLead && photo.pos ? `;--pos:${photo.pos}` : ''}`}>
-          <a href={full.src} data-full={full.src} data-caption={photo.title} data-mood={photo.mood} data-frame={frame}>
+          <a href={full.src} data-full={full.src} data-caption={photo.title} data-album={albumTitle} data-mood={photo.mood} data-frame={frame}>
             <Picture
               src={photo.src}
               alt=""
@@ -58,7 +59,7 @@ const items = await Promise.all(
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  .tile { flex: var(--ar) 1 calc(var(--ar) * 9rem); min-width: 0; }
+  .tile { flex: var(--ar) 1 calc(var(--ar) * 9rem); min-width: 0; scroll-margin-top: 8rem; }
   @media (min-width: 40rem) { .tile { flex-basis: calc(var(--ar) * 13rem); } }
   @media (min-width: 64rem) { .tile { flex-basis: calc(var(--ar) * 15rem); } }
   .tile.lead { flex: 1 1 100%; }
@@ -78,7 +79,7 @@ const items = await Promise.all(
     padding: 2rem 0.85rem 0.7rem;
     font-size: 0.85rem;
     color: #f2f5f8;
-    background: linear-gradient(to top, rgba(4, 6, 10, 0.75), transparent);
+    background: linear-gradient(to top, rgba(4, 6, 10, 0.78), transparent);
     opacity: 0;
     transition: opacity 0.3s var(--ease);
   }
@@ -95,7 +96,7 @@ const items = await Promise.all(
       dialog.className = 'lightbox';
       dialog.setAttribute('aria-label', 'Photo viewer');
       dialog.innerHTML =
-        '<div class="lb-glow"></div><figure><img alt="" /><figcaption><span class="lb-count"></span><span class="lb-cap"></span></figcaption></figure>' +
+        '<div class="lb-glow"></div><figure><img alt="" /><figcaption><span class="lb-count"></span><span class="lb-album mono" hidden></span><span class="lb-cap"></span></figcaption></figure>' +
         '<button class="lb-close" type="button" aria-label="Close">×</button>' +
         '<button class="lb-prev" type="button" aria-label="Previous photo">‹</button>' +
         '<button class="lb-next" type="button" aria-label="Next photo">›</button>';
@@ -103,9 +104,12 @@ const items = await Promise.all(
     }
     const img = dialog.querySelector('img')!;
     const cap = dialog.querySelector<HTMLElement>('.lb-cap')!;
+    const albumEl = dialog.querySelector<HTMLElement>('.lb-album')!;
     const count = dialog.querySelector<HTMLElement>('.lb-count')!;
     const glow = dialog.querySelector<HTMLElement>('.lb-glow')!;
     const figure = dialog.querySelector('figure')!;
+    img.addEventListener('load', () => img.classList.remove('loading'));
+    img.addEventListener('error', () => img.classList.remove('loading'));
     const preload = (i: number) => {
       const a = links[(i + links.length) % links.length];
       if (a) new Image().src = a.dataset.full!;
@@ -115,9 +119,17 @@ const items = await Promise.all(
     const show = (i: number) => {
       index = (i + links.length) % links.length;
       const a = links[index];
-      img.src = a.dataset.full!;
+      const nextSrc = a.dataset.full!;
+      if (img.getAttribute('src') !== nextSrc) {
+        img.classList.add('loading');
+        img.src = nextSrc;
+        if (img.complete) img.classList.remove('loading');
+      }
       img.alt = a.dataset.caption ?? '';
       cap.textContent = a.dataset.caption ?? '';
+      const album = a.dataset.album ?? '';
+      albumEl.textContent = album;
+      albumEl.hidden = !album;
       count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
       glow.style.background = `radial-gradient(60% 60% at 50% 45%, ${a.dataset.mood ?? '#1a2433'}55, transparent 70%)`;
       preload(index + 1);
@@ -178,9 +190,28 @@ const items = await Promise.all(
     gap: 0.9rem;
     padding: 3.5rem 4rem 2rem;
   }
-  dialog.lightbox img { max-width: 100%; max-height: calc(100vh - 8rem); object-fit: contain; border-radius: 2px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
-  dialog.lightbox figcaption { display: flex; gap: 1rem; align-items: baseline; font-size: 0.9rem; color: var(--ink-soft); }
+  dialog.lightbox img {
+    max-width: 100%;
+    max-height: calc(100vh - 8rem);
+    object-fit: contain;
+    border-radius: 2px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.2s var(--ease);
+  }
+  dialog.lightbox img.loading { opacity: 0.35; }
+  dialog.lightbox figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.9rem;
+    align-items: baseline;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    text-align: center;
+  }
   dialog.lightbox .lb-count { font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); }
+  dialog.lightbox .lb-album { font-size: 0.72rem; color: var(--amber); }
+  dialog.lightbox .lb-album[hidden] { display: none; }
   dialog.lightbox button {
     position: absolute;
     border: 1px solid var(--line-strong);

@@ -20,17 +20,20 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
         Shot on an Olympus OM-D E-M1 Mark III with the 7-14, 12-40 and 40-150mm f/2.8 PRO zooms. Open any frame to view it
         larger; use the arrow keys or swipe to move through the roll.
       </p>
-      <div class="bar">
-        <nav class="album-nav" aria-label="Albums">
-          {albums.map((a, i) => <a href={`#${a.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {a.title}</a>)}
-        </nav>
-        <div class="views mono" role="group" aria-label="View" data-views hidden>
-          <button type="button" aria-pressed="true" data-view="gallery">Gallery</button>
-          <button type="button" aria-pressed="false" data-view="sheet">Contact sheet</button>
-        </div>
-      </div>
     </div>
   </section>
+
+  <div class="sticky-bar">
+    <div class="container bar">
+      <nav class="album-nav" aria-label="Albums">
+        {albums.map((a, i) => <a href={`#${a.id}`} data-album-link={a.id}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {a.title}</a>)}
+      </nav>
+      <div class="views mono" role="group" aria-label="View" data-views hidden>
+        <button type="button" aria-pressed="true" data-view="gallery">Gallery</button>
+        <button type="button" aria-pressed="false" data-view="sheet">Contact sheet</button>
+      </div>
+    </div>
+  </div>
 
   <div class="view-gallery" data-panel="gallery">
     {
@@ -43,7 +46,7 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
               <span class="count mono">{album.photos.length} frames</span>
               <p class="note muted">{album.note}</p>
             </header>
-            <PhotoGrid photos={album.photos} start={starts[i]} />
+            <PhotoGrid photos={album.photos} start={starts[i]} albumTitle={album.title} />
           </div>
         </section>
       ))
@@ -56,7 +59,10 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
         {galleryPhotos.map((p, i) => (
           <a href={`#${p.id}`} class="frame" data-jump={p.id}>
             <Picture src={p.src} alt={p.title} widths={[240, 400]} sizes="(min-width: 64rem) 12vw, 30vw" formats={['avif', 'webp']} loading="lazy" />
-            <span class="mono">{String(i + 1).padStart(2, '0')}A</span>
+            <span class="frame-meta">
+              <span class="mono frame-no">{String(i + 1).padStart(2, '0')}A</span>
+              <span class="frame-cap">{p.title}</span>
+            </span>
           </a>
         ))}
       </div>
@@ -102,11 +108,34 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
         }
       }),
     );
+
+    // Highlight the currently visible album in the sticky bar.
+    const albumLinks = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>('[data-album-link]').forEach((a) => albumLinks.set(a.dataset.albumLink!, a));
+    if (albumLinks.size) {
+      const order = [...albumLinks.keys()];
+      const syncActive = () => {
+        if (gallery.hidden || scrollY < 160) {
+          albumLinks.forEach((a) => a.classList.remove('in-view'));
+          return;
+        }
+        const probe = scrollY + innerHeight * 0.3;
+        let current = order[0];
+        for (const id of order) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= probe) current = id;
+        }
+        albumLinks.forEach((a, id) => a.classList.toggle('in-view', id === current));
+      };
+      addEventListener('scroll', syncActive, { passive: true });
+      addEventListener('resize', syncActive, { passive: true });
+      syncActive();
+    }
   }
 </script>
 
 <style>
-  .intro { padding: 5.5rem 0 1rem; }
+  .intro { padding: 5.5rem 0 1.5rem; }
   h1 {
     font-family: var(--serif);
     font-weight: 400;
@@ -117,36 +146,78 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
     max-width: 15ch;
   }
   h1 em { color: var(--cyan); }
-  .lede { max-width: 44rem; color: var(--ink-soft); font-size: 1.08rem; margin: 0 0 2rem; }
-  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-  .album-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-  .album-nav a { font-size: 0.92rem; color: var(--ink-soft); border-bottom: 1px solid transparent; padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; }
-  .album-nav a .mono { color: var(--cyan); font-size: 0.72rem; margin-right: 0.2rem; }
-  .album-nav a:hover { color: var(--ink); border-color: var(--cyan); }
-  .views { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px; }
+  .lede { max-width: 44rem; color: var(--ink-soft); font-size: 1.08rem; margin: 0; }
+
+  .sticky-bar {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 40;
+    background: rgba(8, 11, 17, 0.88);
+    backdrop-filter: saturate(150%) blur(12px);
+    -webkit-backdrop-filter: saturate(150%) blur(12px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+  .album-nav {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  .album-nav::-webkit-scrollbar { display: none; }
+  .album-nav a {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  @media (max-width: 38rem) {
+    .bar { flex-wrap: wrap; gap: 0.55rem 1rem; }
+    .album-nav { flex-basis: 100%; }
+  }
+  .album-nav a .mono { color: var(--cyan); font-size: 0.68rem; margin-right: 0.15rem; }
+  .album-nav a:hover, .album-nav a.in-view { color: var(--ink); border-color: var(--cyan); }
+  .views { display: inline-flex; flex: none; border: 1px solid var(--line-strong); border-radius: 2px; padding: 2px; font-size: 0.74rem; }
   .views[hidden] { display: none; }
-  .views button { background: none; border: 0; color: var(--muted); padding: 0.35rem 0.7rem; cursor: pointer; font: inherit; border-radius: 1px; }
+  .views button { background: none; border: 0; color: var(--muted); padding: 0.28rem 0.55rem; cursor: pointer; font: inherit; border-radius: 1px; }
   .views button[aria-pressed='true'] { background: rgba(124, 198, 214, 0.14); color: var(--ink); }
 
-  .album { padding-top: 5rem; }
+  .album { padding-top: 4.5rem; scroll-margin-top: 6.5rem; }
   .album-head { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: 1.25rem; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   .album-head::before { content: ''; position: absolute; top: -1px; left: 0; width: 3.5rem; height: 1px; background: var(--cyan); }
   .album-head .note { grid-column: 2 / -1; margin: 0.45rem 0 0; }
   .album-head .section-index { padding-bottom: 0.55rem; }
   .count { color: var(--muted); padding-bottom: 0.55rem; }
 
-  .view-sheet { padding-top: 3rem; }
+  .view-sheet { padding-top: 2.5rem; }
   .sheet {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: 1.1rem 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 1.15rem 0.7rem;
     padding: 1.25rem;
     background: #05070b;
     border: 1px solid var(--line);
     border-radius: 2px;
   }
-  .frame { display: block; }
+  .frame { display: block; min-width: 0; }
   .frame :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid #1d2430; transition: transform 0.25s var(--ease), border-color 0.25s; }
-  .frame:hover :global(img) { transform: scale(1.06); border-color: var(--cyan); position: relative; z-index: 1; }
-  .frame span { display: block; margin-top: 0.3rem; color: var(--amber); font-size: 0.68rem; }
+  .frame:hover :global(img) { transform: scale(1.05); border-color: var(--cyan); position: relative; z-index: 1; }
+  .frame-meta { display: flex; align-items: baseline; gap: 0.35rem; margin-top: 0.35rem; min-width: 0; }
+  .frame-no { flex: none; color: var(--amber); font-size: 0.66rem; }
+  .frame-cap { color: var(--ink-soft); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

@@ -1,7 +1,7 @@
 ---
 // Hand-coded, animated SVG illustrations for each project. No images, no JS.
 interface Props {
-  art: 'btree' | 'portal' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
+  art: 'btree' | 'portal' | 'firmware' | 'cpu' | 'gomoku' | 'fpga' | 'orbits' | 'neural';
   label: string;
 }
 const { art, label } = Astro.props;
@@ -98,6 +98,20 @@ const ny = (l: number, i: number) => 120 + (i - (layers[l] - 1) / 2) * 30;
         </circle>
       ))}
       <text class="score" x="200" y="128">fidelity 1.0</text>
+    </svg>
+  )}
+
+  {art === 'firmware' && (
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <rect class="die" x="34" y="34" width="332" height="172" rx="12" />
+      <text class="chip-label" x="200" y="62">OLY_E_139 · v1.6</text>
+      {['S0 uITRON', 'S1 L10N', 'S2 ARM A9', 'S3 LUKE', 'S4 CURVES', 'S5 SCPU'].map((s, i) => (
+        <g class="stage" style={`animation-delay:${i * 0.3}s`}>
+          <rect x={54 + (i % 3) * 102} y={80 + Math.floor(i / 3) * 52} width="88" height="38" rx="6" />
+          <text x={98 + (i % 3) * 102} y={103 + Math.floor(i / 3) * 52}>{s}</text>
+        </g>
+      ))}
+      <text class="chip-sub" x="200" y="192">XOR 0xFF · 3D LUT target</text>
     </svg>
   )}
 

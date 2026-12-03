@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'node-html-parser';
 import { describe, expect, it } from 'vitest';
-import { distHtmlFiles } from './helpers';
+import { DIST, distHtmlFiles } from './helpers';
 
 const SITE = 'https://nivag8899.github.io';
 
@@ -80,6 +80,22 @@ describe('dist: built pages', () => {
       expect(og('image:height')).toBe('630');
       expect(og('image:alt').length).toBeGreaterThan(0);
       expect(root.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary_large_image');
+    });
+    it('includes valid Person JSON-LD structured data', () => {
+      const ld = root.querySelector('script[type="application/ld+json"]')?.text ?? '';
+      const parsed = JSON.parse(ld);
+      expect(parsed['@type']).toBe('Person');
+      expect(parsed.name).toBe('Xi Gao');
+      expect(parsed.url).toBe(SITE);
+    });
+  });
+
+  describe('dist: sitemap and robots', () => {
+    it('produced robots.txt and sitemap.xml', () => {
+      expect(existsSync(path.join(DIST, 'robots.txt'))).toBe(true);
+      const sitemap = readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
+      expect(sitemap).toContain(`${SITE}/projects`);
+      expect(sitemap).toContain(`${SITE}/photography`);
     });
   });
 });
