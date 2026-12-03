@@ -8,8 +8,10 @@ interface Props {
   gap?: boolean;
   /** Website of the organisation; the name and logo link to it. */
   href?: string;
+  /** Show a film slate reading "TAKE n" instead of a logo. */
+  take?: number;
 }
-const { heading, subheading, location, dates, logo, gap = false, href } = Astro.props;
+const { heading, subheading, location, dates, logo, gap = false, href, take } = Astro.props;
 const current = /present/i.test(dates);
 ---
 
@@ -28,7 +30,13 @@ const current = /present/i.test(dates);
           <img src={logo} alt={`${heading} logo`} loading="lazy" />
         </span>
       )}
-      {!logo && <span class="badge empty" aria-hidden="true"></span>}
+      {!logo && take && (
+        <span class="badge slate" aria-hidden="true">
+          <span class="clap"></span>
+          <span class="slate-body"><span class="slate-k">TAKE</span><span class="slate-v">{take}</span></span>
+        </span>
+      )}
+      {!logo && !take && <span class="badge empty" aria-hidden="true"></span>}
       <div>
         <h3 class="heading">
           {href ? (
@@ -40,7 +48,7 @@ const current = /present/i.test(dates);
         {(subheading || location) && (
           <p class="sub">
             {subheading}
-            {location && <span class="loc">{subheading ? ' · ' : ''}{location}</span>}
+            {location && <span class="loc">{subheading && <span class="sep"> · </span>}{location}</span>}
           </p>
         )}
       </div>
@@ -137,10 +145,37 @@ const current = /present/i.test(dates);
     .badge img { max-height: 42px; max-width: 76px; }
   }
   .badge.empty { border-style: dashed; background: transparent; }
-  /* On phones long names wrap to several lines: pin the badge to the first line instead of the middle. */
+  /* Film slate: a striped clapstick, hinged at the left, over the TAKE number. It claps shut on hover. */
+  .badge.slate {
+    display: grid;
+    grid-template-rows: 10px 1fr;
+    place-items: stretch;
+    padding: 0;
+    background: #0f1622;
+  }
+  .clap {
+    background: repeating-linear-gradient(-60deg, rgba(232, 237, 243, 0.72) 0 6px, transparent 6px 12px);
+    border-bottom: 1px solid var(--line-strong);
+    transform-origin: 0 100%;
+    transform: rotate(-9deg);
+    transition: transform 0.22s cubic-bezier(0.55, 0, 0.75, 0);
+  }
+  .entry:hover .clap { transform: none; }
+  .slate-body { display: flex; align-items: baseline; justify-content: center; gap: 0.3rem; }
+  .slate-k { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.14em; color: var(--muted); }
+  .slate-v { font-family: var(--serif); font-size: 1.25rem; line-height: 1; color: var(--amber); }
+  @media (min-width: 48rem) {
+    .badge.slate { grid-template-rows: 12px 1fr; }
+    .slate-k { font-size: 0.62rem; }
+    .slate-v { font-size: 1.55rem; }
+  }
+  /* On phones long names wrap to several lines: pin the badge to the first line instead of the middle,
+     and give the location its own line instead of starting a line with a stray separator. */
   @media (max-width: 47.99rem) {
     .entry:not(.gap) .title-row { align-items: flex-start; }
     .entry:not(.gap) .badge { margin-top: 0.15rem; }
+    .loc { display: block; }
+    .loc .sep { display: none; }
   }
   .entry:hover .badge {
     border-color: rgba(124, 198, 214, 0.45);

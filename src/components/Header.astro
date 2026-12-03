@@ -106,7 +106,8 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     z-index: -1;
     background:
       linear-gradient(to top, var(--bg) 0%, rgba(8, 11, 17, 0.7) 26%, rgba(8, 11, 17, 0) 58%),
-      linear-gradient(to bottom, rgba(8, 11, 17, 0.45), rgba(8, 11, 17, 0) 18%);
+      radial-gradient(70% 55% at 0% 78%, rgba(8, 11, 17, 0.5), rgba(8, 11, 17, 0) 70%),
+      linear-gradient(to bottom, rgba(8, 11, 17, 0.55), rgba(8, 11, 17, 0) 22%);
   }
 
   .finder {
@@ -147,7 +148,8 @@ const githubLabel = github.replace(/^https?:\/\//, '');
   .hud {
     position: absolute;
     margin: 0;
-    color: rgba(232, 237, 243, 0.75);
+    color: rgba(232, 237, 243, 0.8);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(8, 11, 17, 0.55);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -181,7 +183,8 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     text-shadow: 0 2px 40px rgba(0, 0, 0, 0.35);
   }
   .tagline {
-    max-width: 36rem;
+    max-width: 38rem;
+    text-wrap: pretty;
     font-size: clamp(1.1rem, 2vw, 1.3rem);
     line-height: 1.5;
     color: var(--ink-soft);

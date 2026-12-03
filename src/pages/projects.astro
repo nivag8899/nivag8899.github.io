@@ -31,13 +31,13 @@ const hits = projects.filter((p) => p.data.onResume).length;
     <div class="flagship">
       {flagship.map(({ data }, i) => (
         <Project index={i} featured={true} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
-          context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />
+          context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} codeNote={data.codeNote} />
       ))}
     </div>
   </Section>
 
   <Section title="Lab bench" id="lab-bench" index="§02">
-    <div class="more dim-group">
+    <div class="more">
       {more.map(({ data }, i) => (
         <Project index={flagship.length + i} featured={false} name={data.name} art={data.art} subtitle={data.subtitle} highlight={data.highlight}
           context={data.context} dates={data.dates} description={data.description} tech={data.tech} repo={data.repo} />

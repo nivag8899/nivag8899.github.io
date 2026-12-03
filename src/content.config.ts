@@ -45,6 +45,8 @@ const education = defineCollection({
     url: z.url().optional(),
     // One short line shown under the entry (used by the gap year).
     note: z.string().optional(),
+    // Shown as a film slate ("TAKE n") in place of a logo.
+    take: z.number().int().positive().optional(),
     start: z.string(),
     end: z.string(),
   }),
@@ -67,6 +69,8 @@ const projects = defineCollection({
     description: z.array(z.string()).min(1).max(2),
     tech: z.array(z.string()).default([]),
     repo: z.url().optional(),
+    // Shown instead of a code link when there is no public repo.
+    codeNote: z.string().optional(),
   }),
 });
 

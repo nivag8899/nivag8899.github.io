@@ -39,11 +39,9 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
           <div class="container">
             <header class="album-head reveal">
               <span class="section-index">§{String(i + 1).padStart(2, '0')}</span>
-              <div>
-                <h2 class="section-title">{album.title}</h2>
-                <p class="muted">{album.note}</p>
-              </div>
+              <h2 class="section-title">{album.title}</h2>
               <span class="count mono">{album.photos.length} frames</span>
+              <p class="note muted">{album.note}</p>
             </header>
             <PhotoGrid photos={album.photos} start={starts[i]} />
           </div>
@@ -76,6 +74,21 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
       views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     };
     views.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => set(b.dataset.view!)));
+    const gallery = document.querySelector<HTMLElement>('[data-panel="gallery"]')!;
+    // Album links point into the gallery: if the contact sheet is showing, switch back before the jump.
+    document.querySelectorAll<HTMLAnchorElement>('.album-nav a').forEach((a) =>
+      a.addEventListener('click', () => {
+        if (gallery.hidden) set('gallery');
+      }),
+    );
+    // Same for fragment changes from elsewhere on the page (for example ⌘K "Album: …" commands).
+    addEventListener('hashchange', () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target && gallery.hidden && gallery.contains(target)) {
+        set('gallery');
+        target.scrollIntoView();
+      }
+    });
     // Clicking a frame on the contact sheet opens it in the lightbox; closing returns to the sheet.
     // Modified clicks, or a missing gallery tile, fall back to jumping to the photo in the gallery.
     document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach((a) =>
@@ -116,8 +129,9 @@ const starts = albums.map((_, i) => albums.slice(0, i).reduce((n, a) => n + a.ph
   .views button[aria-pressed='true'] { background: rgba(124, 198, 214, 0.14); color: var(--ink); }
 
   .album { padding-top: 5rem; }
-  .album-head { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 1.25rem; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-  .album-head p { margin: 0.45rem 0 0; }
+  .album-head { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: 1.25rem; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .album-head::before { content: ''; position: absolute; top: -1px; left: 0; width: 3.5rem; height: 1px; background: var(--cyan); }
+  .album-head .note { grid-column: 2 / -1; margin: 0.45rem 0 0; }
   .album-head .section-index { padding-bottom: 0.55rem; }
   .count { color: var(--muted); padding-bottom: 0.55rem; }
 
