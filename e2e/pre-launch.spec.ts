@@ -129,14 +129,16 @@ test('photography contact sheet toggles', async ({ page }) => {
   await page.goto('/photography', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Contact sheet' }).click();
   await expect(page.locator('[data-panel="sheet"]')).toBeVisible();
-  await expect(page.locator('.sheet .frame')).toHaveCount(33);
+  const total = await page.locator('[data-panel="gallery"] .tile').count();
+  expect(total).toBeGreaterThan(40);
+  await expect(page.locator('.sheet .frame')).toHaveCount(total);
   const third = page.locator('.sheet .frame').nth(2);
   const title = await third.locator('img').getAttribute('alt');
   await third.click();
   const lb = page.locator('dialog.lightbox');
   await expect(lb).toBeVisible();
   await expect(lb.locator('.lb-cap')).toHaveText(title!);
-  await expect(lb.locator('.lb-count')).toHaveText('03 / 33');
+  await expect(lb.locator('.lb-count')).toHaveText(`03 / ${String(total).padStart(2, '0')}`);
   await page.keyboard.press('Escape');
   await expect(lb).toBeHidden();
   await expect(page.locator('[data-panel="sheet"]')).toBeVisible();

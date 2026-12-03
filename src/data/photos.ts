@@ -85,6 +85,36 @@ export const albums: Album[] = [
     ],
   },
   {
+    id: 'shenzhen',
+    title: 'Shenzhen',
+    note: 'January sun on the coast and in the hills.',
+    photos: [
+      photo('sz-4', 'A blue sedan below the hills', '50% 70%'),
+      photo('sz-1', 'Surf from above'),
+      photo('sz-2', 'Rocky coast'),
+      photo('sz-3', 'A sail beyond the rocks'),
+    ],
+  },
+  {
+    id: 'huanglong-jiuzhaigou',
+    title: 'Huanglong & Jiuzhaigou',
+    note: 'Late May in northern Sichuan: travertine pools, forest lakes and waterfalls.',
+    photos: [
+      photo('hl-1', 'Travertine pools, Huanglong'),
+      photo('hl-3', 'Pools at the forest edge, Huanglong'),
+      photo('hl-4', 'A snow peak in the clouds'),
+      photo('hl-2', 'Terraces and trees, Huanglong'),
+      photo('hl-5', 'Bare trees in the pools, Huanglong'),
+      photo('jz-2', 'Clear stream, Jiuzhaigou'),
+      photo('jz-1', 'Valley and peaks, Jiuzhaigou'),
+      photo('jz-3', 'Waterfall in the forest, Jiuzhaigou'),
+      photo('jz-4', 'Prayer flags by the lake, Jiuzhaigou'),
+      photo('jz-5', 'Falls below a lake, Jiuzhaigou'),
+      photo('jz-7', 'A chain of lakes, Jiuzhaigou'),
+      photo('jz-6', 'Branches over turquoise water, Jiuzhaigou'),
+    ],
+  },
+  {
     id: 'california',
     title: 'California',
     note: 'A semester at Berkeley, and the trips around it.',
@@ -120,5 +150,5 @@ export function getPhoto(id: string): Photo {
 // Shown on the home page, in this order.
 export const heroPhoto = getPhoto('rooftop-wind');
 export const featured: Photo[] = [
-  'summer-1', 'qd-5', 'laoshan-3', 'cq-5', 'yose-4', 'bj-8', 'summer-3', 'berk-6',
+  'summer-1', 'qd-5', 'laoshan-3', 'cq-5', 'hl-1', 'yose-4', 'bj-8', 'sz-4', 'summer-3', 'berk-6',
 ].map(getPhoto);
