@@ -21,7 +21,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   <div class="lab-bar mono">
     <span class="lab-dot"></span>
     <span>{kind === 'btree' ? 'lab://bplus-tree' : kind === 'portal' ? 'lab://portage' : 'lab://rv32-pipeline'}</span>
-    <span class="lab-sim">interactive · simulated</span>
+    <span class="lab-sim"><span class="lab-sim-long">interactive · </span>simulated</span>
   </div>
 
   {kind === 'btree' && (
@@ -305,6 +305,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
   .lab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
   .lab-sim { margin-left: auto; color: var(--amber); }
   .stage { min-height: 11rem; overflow-x: auto; }
+  .lab-cpu .stage { min-height: 0; }
   .lab { min-width: 0; max-width: 100%; }
 
   /* B+ tree */
@@ -423,6 +424,7 @@ const pipeStart = ['beq', 'add', 'lw', 'addi', null];
     .leaf span { padding: 0.28rem 0.16rem; }
     .portal { grid-template-columns: 1fr 1.2rem 1fr; }
     .ps-slot { font-size: 0.68rem; }
+    .lab-sim-long { display: none; }
   }
 
   @keyframes arrive { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }

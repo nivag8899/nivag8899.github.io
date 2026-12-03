@@ -167,3 +167,43 @@ for (const width of [360, 390]) for (const route of ['/', '/projects', '/photogr
     expect(scroll).toBeLessThanOrEqual(client);
   });
 }
+
+for (const width of [360, 390]) {
+  test(`topbar links fit without hidden overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const [client, scroll] = await page.locator('nav[aria-label="Primary"]').evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    expect(scroll).toBeLessThanOrEqual(client);
+    await expect(page.locator('.kbar-btn')).toBeHidden();
+  });
+}
+
+test('album links and album commands work from the contact sheet', async ({ page }) => {
+  await page.goto('/photography', { waitUntil: 'networkidle' });
+  const gallery = page.locator('[data-panel="gallery"]');
+  const sheet = page.locator('[data-panel="sheet"]');
+  await page.getByRole('button', { name: 'Contact sheet' }).click();
+  const link = page.locator('.album-nav a').nth(2);
+  const id = (await link.getAttribute('href'))!.slice(1);
+  await link.click();
+  await expect(gallery).toBeVisible();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator(`#${id}`)).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Contact sheet' }).click();
+  await page.keyboard.press('Control+k');
+  await page.locator('[data-kbar-input]').fill('album: california');
+  await page.keyboard.press('Enter');
+  await expect(gallery).toBeVisible();
+  await expect(page.locator('#california')).toBeInViewport();
+});
+
+test('lightbox closes when clicking the dark area around the photo', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/photography', { waitUntil: 'networkidle' });
+  await page.locator('.tile a[data-full]').first().click();
+  const lb = page.locator('dialog.lightbox');
+  await expect(lb).toBeVisible();
+  await page.mouse.click(640, 20);
+  await expect(lb).toBeHidden();
+});

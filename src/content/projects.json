@@ -34,7 +34,8 @@
       "Java"
     ],
     "featured": true,
-    "onResume": true
+    "onResume": true,
+    "codeNote": "code private · course policy"
   },
   {
     "id": "hardware-cpu",

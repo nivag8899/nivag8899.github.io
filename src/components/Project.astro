@@ -14,8 +14,9 @@ interface Props {
   description: string[];
   tech: string[];
   repo?: string;
+  codeNote?: string;
 }
-const { index, featured, name, art, subtitle, highlight, context, dates, description, tech, repo } = Astro.props;
+const { index, featured, name, art, subtitle, highlight, context, dates, description, tech, repo, codeNote } = Astro.props;
 const repoLabel = repo?.replace(/^https?:\/\/github\.com\//, '');
 const labKind = art === 'btree' || art === 'portal' || art === 'cpu' ? art : null;
 const num = String(index + 1).padStart(2, '0');
@@ -41,6 +42,7 @@ const num = String(index + 1).padStart(2, '0');
               {repoLabel} <span class="arrow" aria-hidden="true">↗</span>
             </a>
           )}
+          {!repo && codeNote && <span class="code-note mono">{codeNote}</span>}
         </div>
       </div>
       <div class="visual">
@@ -48,7 +50,7 @@ const num = String(index + 1).padStart(2, '0');
       </div>
     </article>
   ) : (
-    <article class="project compact dim-item reveal">
+    <article class="project compact reveal">
       <ProjectArt art={art} label={`Illustration for ${name}`} />
       <p class="kicker mono">
         <span class="num">P.{num}</span>
@@ -130,6 +132,7 @@ const num = String(index + 1).padStart(2, '0');
     margin-top: 1.4rem;
   }
   .foot .link-arrow { font-size: 0.9rem; }
+  .code-note { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; }
 
   .compact {
     display: flex;

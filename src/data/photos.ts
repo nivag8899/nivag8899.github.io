@@ -120,5 +120,5 @@ export function getPhoto(id: string): Photo {
 // Shown on the home page, in this order.
 export const heroPhoto = getPhoto('rooftop-wind');
 export const featured: Photo[] = [
-  'summer-1', 'qd-5', 'laoshan-3', 'cq-1', 'yose-4', 'bj-8', 'summer-3', 'berk-6',
+  'summer-1', 'qd-5', 'laoshan-3', 'cq-5', 'yose-4', 'bj-8', 'summer-3', 'berk-6',
 ].map(getPhoto);

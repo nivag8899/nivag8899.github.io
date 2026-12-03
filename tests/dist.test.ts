@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { parse } from 'node-html-parser';
 import { describe, expect, it } from 'vitest';
 import { distHtmlFiles } from './helpers';
@@ -68,5 +70,31 @@ describe('dist: built pages', () => {
       expect(og('type')).toBe('website');
       expect(og('url').startsWith(SITE)).toBe(true);
     });
+    it('has a same-origin 1200×630 preview image and a large-image card', () => {
+      const url = og('image');
+      expect(url.startsWith(`${SITE}/`), url).toBe(true);
+      const file = path.join(process.cwd(), 'dist', new URL(url).pathname);
+      const [w, h] = jpegSize(readFileSync(file));
+      expect([w, h]).toEqual([1200, 630]);
+      expect(og('image:width')).toBe('1200');
+      expect(og('image:height')).toBe('630');
+      expect(og('image:alt').length).toBeGreaterThan(0);
+      expect(root.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary_large_image');
+    });
   });
 });
+
+/** Width and height from a JPEG's start-of-frame segment. */
+function jpegSize(buf: Buffer): [number, number] {
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    }
+    i += 2 + len;
+  }
+  throw new Error('no SOF marker');
+}

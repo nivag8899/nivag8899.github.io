@@ -105,6 +105,11 @@ const items = await Promise.all(
     const cap = dialog.querySelector<HTMLElement>('.lb-cap')!;
     const count = dialog.querySelector<HTMLElement>('.lb-count')!;
     const glow = dialog.querySelector<HTMLElement>('.lb-glow')!;
+    const figure = dialog.querySelector('figure')!;
+    const preload = (i: number) => {
+      const a = links[(i + links.length) % links.length];
+      if (a) new Image().src = a.dataset.full!;
+    };
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lightbox] a[data-full]')];
     let index = 0;
     const show = (i: number) => {
@@ -115,6 +120,8 @@ const items = await Promise.all(
       cap.textContent = a.dataset.caption ?? '';
       count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
       glow.style.background = `radial-gradient(60% 60% at 50% 45%, ${a.dataset.mood ?? '#1a2433'}55, transparent 70%)`;
+      preload(index + 1);
+      preload(index - 1);
     };
     links.forEach((a, i) =>
       a.addEventListener('click', (e) => {
@@ -127,7 +134,8 @@ const items = await Promise.all(
     dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog!.close());
     dialog.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
     dialog.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog!.close(); });
+    // The figure fills the viewport, so a click on the dark area around the photo lands on it.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target === figure) dialog!.close(); });
     dialog.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') show(index - 1);
       if (e.key === 'ArrowRight') show(index + 1);
