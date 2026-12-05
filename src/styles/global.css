@@ -6,8 +6,8 @@
 /* Noto Serif SC (SIL OFL 1.1, see src/fonts/OFL-NotoSerifSC.txt), subset to the two characters of the Chinese name. */
 @font-face {
   font-family: 'Name SC';
-  src: url('../fonts/noto-serif-sc-600-name.woff2') format('woff2');
-  font-weight: 600;
+  src: url('../fonts/noto-serif-sc-500-name.woff2') format('woff2');
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
   unicode-range: U+50D6, U+9AD8;

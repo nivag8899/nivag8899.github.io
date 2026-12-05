@@ -7,8 +7,6 @@ const profile = defineCollection({
   loader: file('src/content/profile.json'),
   schema: z.object({
     name: z.string(),
-    // Surname first, used in labels (hero, top bar, titles, footer). Sentences keep `name`.
-    displayName: z.string().optional(),
     // Chinese name, shown small next to the display name.
     nameZh: z.string().optional(),
     tagline: z.string(),
