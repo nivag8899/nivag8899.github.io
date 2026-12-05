@@ -4,13 +4,14 @@ import type { Photo } from '../data/photos';
 
 interface Props {
   name: string;
+  nameZh?: string;
   tagline: string;
   location: string;
   email: string;
   github: string;
   photo: Photo;
 }
-const { name, tagline, email, github, photo } = Astro.props;
+const { name, nameZh, tagline, email, github, photo } = Astro.props;
 const githubLabel = github.replace(/^https?:\/\//, '');
 ---
 
@@ -42,7 +43,7 @@ const githubLabel = github.replace(/^https?:\/\//, '');
 
   <div class="container hero-inner">
     <p class="eyebrow">Software engineer · Photographer</p>
-    <h1>{name}</h1>
+    <h1>{name}{nameZh && <>{' '}<span class="name-zh" lang="zh-Hans">{nameZh}</span></>}</h1>
     <p class="tagline">{tagline}</p>
     <ul class="contact">
       <li class="email-item">
@@ -198,6 +199,15 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     margin: 0.75rem 0 1.35rem;
     color: #f2f5f8;
     text-shadow: 0 2px 40px rgba(0, 0, 0, 0.45);
+  }
+  /* The Chinese name: small, set on the baseline after the surname-first English name. */
+  .name-zh {
+    font-family: 'Name SC', 'Songti SC', 'Noto Serif CJK SC', serif;
+    font-weight: 600;
+    font-size: max(0.22em, 1.15rem);
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+    white-space: nowrap;
   }
   .tagline {
     max-width: 40rem;

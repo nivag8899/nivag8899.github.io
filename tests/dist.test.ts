@@ -81,11 +81,18 @@ describe('dist: built pages', () => {
       expect(og('image:alt').length).toBeGreaterThan(0);
       expect(root.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe('summary_large_image');
     });
+    it('shows the surname-first name with the Chinese name in the hero', () => {
+      const h1 = root.querySelector('h1');
+      expect(h1?.text.replace(/\s+/g, ' ').trim()).toBe('Gao, Xi 高僖');
+      expect(h1?.querySelector('span[lang="zh-Hans"]')?.text).toBe('高僖');
+      expect(root.querySelector('title')?.text).toBe('Gao, Xi');
+    });
     it('includes valid Person JSON-LD structured data', () => {
       const ld = root.querySelector('script[type="application/ld+json"]')?.text ?? '';
       const parsed = JSON.parse(ld);
       expect(parsed['@type']).toBe('Person');
       expect(parsed.name).toBe('Xi Gao');
+      expect(parsed.alternateName).toEqual(['高僖']);
       expect(parsed.url).toBe(SITE);
     });
   });

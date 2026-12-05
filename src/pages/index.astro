@@ -22,6 +22,7 @@ const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
+  alternateName: profile.nameZh ? [profile.nameZh] : undefined,
   url: 'https://nivag8899.github.io',
   email: profile.email,
   jobTitle: 'Software Engineer',
@@ -37,11 +38,12 @@ const personLd = {
 };
 ---
 
-<BaseLayout title={profile.name} description={profile.tagline} current="home">
+<BaseLayout title={profile.displayName ?? profile.name} description={profile.tagline} current="home">
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(personLd)} />
 
   <Header
-    name={profile.name}
+    name={profile.displayName ?? profile.name}
+    nameZh={profile.nameZh}
     tagline={profile.tagline}
     location={profile.location}
     email={profile.email}

@@ -3,6 +3,16 @@
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 
+/* Noto Serif SC (SIL OFL 1.1, see src/fonts/OFL-NotoSerifSC.txt), subset to the two characters of the Chinese name. */
+@font-face {
+  font-family: 'Name SC';
+  src: url('../fonts/noto-serif-sc-600-name.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+50D6, U+9AD8;
+}
+
 /* Palette sampled from the blue-hour photographs: midnight base, ice-cyan
    for interaction, a little sodium-lamp amber for highlights. */
 :root {
