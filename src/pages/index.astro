@@ -38,11 +38,11 @@ const personLd = {
 };
 ---
 
-<BaseLayout title={profile.displayName ?? profile.name} description={profile.tagline} current="home">
+<BaseLayout title={profile.name} description={profile.tagline} current="home">
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(personLd)} />
 
   <Header
-    name={profile.displayName ?? profile.name}
+    name={profile.name}
     nameZh={profile.nameZh}
     tagline={profile.tagline}
     location={profile.location}

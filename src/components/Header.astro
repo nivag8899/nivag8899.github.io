@@ -200,14 +200,21 @@ const githubLabel = github.replace(/^https?:\/\//, '');
     color: #f2f5f8;
     text-shadow: 0 2px 40px rgba(0, 0, 0, 0.45);
   }
-  /* The Chinese name: small, set on the baseline after the surname-first English name. */
+  /* The Chinese name, set vertically beside the English one: the two characters run from the cap height
+     of "Xi Gao" down to its baseline. overflow: hidden makes the box's bottom edge its baseline, the same
+     rule in every browser, so the column sits on the line. */
   .name-zh {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    overflow: hidden;
+    vertical-align: baseline;
+    margin-bottom: -0.119em;
     font-family: 'Name SC', 'Songti SC', 'Noto Serif CJK SC', serif;
-    font-weight: 600;
-    font-size: max(0.22em, 1.15rem);
-    letter-spacing: 0.14em;
-    color: var(--ink-soft);
-    white-space: nowrap;
+    font-weight: 500;
+    font-size: 0.358em;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: rgba(232, 237, 243, 0.88);
   }
   .tagline {
     max-width: 40rem;
